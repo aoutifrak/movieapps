@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -17,7 +16,7 @@ class AboutScreen extends StatelessWidget {
             children: [
               const SizedBox(height: 16),
               Text(
-                'bilibili',
+                'HiAnime - Watch Anime TV',
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -39,16 +38,7 @@ class AboutScreen extends StatelessWidget {
               const Divider(),
               const SizedBox(height: 16),
               Text(
-                'Data provided by',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Colors.grey),
-              ),
-              const SizedBox(height: 12),
-              SvgPicture.asset('assets/images/tmdb_logo.svg', height: 40),
-              const SizedBox(height: 12),
-              Text(
-                'This product uses the TMDB API but is not endorsed or certified by TMDB.',
+                'Content is provided by the project-owned catalog published on raw GitHub.',
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,

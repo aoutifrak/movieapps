@@ -26,7 +26,8 @@ class AdFrequencyController {
     }
 
     // Only apply cooldown if it's greater than 0
-    if (_config.interstitialMinSecondsBetween > 0 && _lastInterstitialTime != null) {
+    if (_config.interstitialMinSecondsBetween > 0 &&
+        _lastInterstitialTime != null) {
       final elapsed =
           DateTime.now().difference(_lastInterstitialTime!).inSeconds;
       if (elapsed < _config.interstitialMinSecondsBetween) return false;

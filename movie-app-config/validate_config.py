@@ -1,81 +1,100 @@
 #!/usr/bin/env python3
-"""Dependency-free contract validator for movie-app-config/config.json."""
+"""Dependency-free validator for the public GitHub-only runtime config."""
 from __future__ import annotations
 
 import json
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-CONFIG_PATH = ROOT / "config.json"
-SCHEMA_PATH = ROOT / "schema.json"
 EXPECTED = {
-    "hianime": "hianime",
-    "9anime": "nineanime",
-    "kisskh": "kisskh",
-    "aniwatch": "aniwatch",
-    "flixbaba": "flixbaba",
-    "mangabuddy": "mangabuddy",
-    "mangago": "mangago",
-    "goojara": "goojara",
-    "hdhub4u": "hdhub4u",
-    "animekai": "animekai",
-    "aniverse": "aniverse",
+    "hianime": "com.hianime.watchtvanime",
+    "9anime": "com.nineanime.animeonlinewatch",
+    "kisskh": "com.kisskh.asiandrama",
+    "aniwatch": "com.aniwatch.animestreaming",
+    "flixbaba": "com.flixbaba.moviestv",
+    "mangabuddy": "com.mangabuddy.readmanga",
+    "mangago": "com.mangago.mangareader",
+    "goojara": "com.goojara.moviesseries",
+    "hdhub4u": "com.hdhub4u.movieshd",
+    "animekai": "com.animekai.watchanime",
+    "aniverse": "ytf.youcine_tv.free",
 }
-REQUIRED_ADS = (
-    "ads_enabled", "primary_network", "meta_mediation_enabled", "test_mode",
-    "admob", "meta", "frequency", "fallback",
-)
-REQUIRED_ADMOB = (
-    "android_app_id", "banner_home", "banner_details", "interstitial_main",
-    "native_list", "rewarded_optional",
-)
+RAW_CATALOG = re.compile(r"^https://raw\.githubusercontent\.com/aoutifrak/movieapps/main/movie-app-config/catalog/[^/]+\.json$")
+AD_KEYS = {"ads_enabled", "primary_network", "meta_mediation_enabled", "test_mode", "admob", "meta", "frequency", "fallback"}
+ADMOB_KEYS = {"android_app_id", "banner_home", "banner_details", "interstitial_main", "native_list", "rewarded_optional"}
+PLACEMENT_KEYS = ("android_app_id", "banner_home", "banner_details", "interstitial_main", "native_list", "rewarded_optional")
 
 
 def fail(message: str) -> None:
     raise SystemExit(f"ERROR: {message}")
 
 
+def require_map(value, label: str) -> dict:
+    if not isinstance(value, dict):
+        fail(f"{label} must be an object")
+    return value
+
+
+def validate_ads(slug: str, entry: dict) -> None:
+    if set(AD_KEYS) - set(entry):
+        fail(f"{slug} is missing ads fields: {sorted(AD_KEYS - set(entry))}")
+    admob = require_map(entry["admob"], f"{slug}.admob")
+    if set(admob) != ADMOB_KEYS:
+        fail(f"{slug}.admob must contain exactly {sorted(ADMOB_KEYS)}")
+    require_map(entry["meta"], f"{slug}.meta")
+    require_map(entry["frequency"], f"{slug}.frequency")
+    require_map(entry["fallback"], f"{slug}.fallback")
+    if entry["ads_enabled"] is not False or entry["test_mode"] is not False:
+        fail(f"{slug} must remain ads-disabled and non-test until verified IDs exist")
+    ids = []
+    for key in PLACEMENT_KEYS:
+        value = admob[key]
+        if not isinstance(value, str):
+            fail(f"{slug}.admob.{key} must be a string")
+        if value:
+            ids.append((f"{slug}.admob.{key}", value))
+    meta = entry["meta"]
+    if not isinstance(meta.get("placement_id"), str):
+        fail(f"{slug}.meta.placement_id must be a string")
+    if meta["placement_id"]:
+        ids.append((f"{slug}.meta.placement_id", meta["placement_id"]))
+    return ids
+
+
 def main() -> None:
     try:
-        config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+        schema = json.loads((ROOT / "schema.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         fail(str(exc))
     if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
-        fail("schema.json is not a JSON Schema 2020-12 document")
-    if config.get("schema_version") != 1 or not isinstance(config.get("config_version"), int):
+        fail("schema.json is not JSON Schema 2020-12")
+    if config.get("schema_version") != 2 or not isinstance(config.get("config_version"), int):
         fail("schema_version/config_version are invalid")
     if set(config.get("apps", {})) != set(EXPECTED):
         fail("apps must contain exactly the 11 supported stable slugs")
-    defaults = config.get("defaults")
-    if not isinstance(defaults, dict):
-        fail("defaults must be an object")
-    for key in REQUIRED_ADS + ("features", "tmdb"):
-        if key not in defaults:
-            fail(f"defaults missing {key}")
-    if defaults["ads_enabled"] and not defaults["test_mode"]:
-        fail("production defaults cannot enable ads without verified IDs")
-    if defaults["features"] != {"movies_enabled": True, "series_enabled": True}:
+    catalog = require_map(config.get("catalog"), "catalog")
+    if catalog.get("version") != 1:
+        fail("catalog version must be 1")
+    for key in ("movies_url", "series_url", "genres_url"):
+        if not isinstance(catalog.get(key), str) or not RAW_CATALOG.fullmatch(catalog[key]):
+            fail(f"catalog.{key} must be a project raw GitHub catalog URL")
+    defaults = require_map(config.get("defaults"), "defaults")
+    if defaults.get("features") != {"movies_enabled": True, "series_enabled": True}:
         fail("safe defaults must keep movies and series enabled")
-    if defaults["tmdb"].get("api_key") != "" or defaults["tmdb"].get("use_direct_api") is not False:
-        fail("public defaults must have a blank TMDB key and direct mode disabled")
-    if set(defaults["admob"]) != set(REQUIRED_ADMOB):
-        fail("defaults.admob has an unexpected shape")
+    if defaults.get("ads_enabled") is not False or defaults.get("test_mode") is not False:
+        fail("public defaults must keep ads disabled")
+    all_ids = {}
     for slug, package in EXPECTED.items():
-        entry = config["apps"][slug]
+        entry = require_map(config["apps"].get(slug), f"apps.{slug}")
         if entry.get("package") != package:
             fail(f"{slug}.package must be {package}")
-        for section in ("admob", "meta", "frequency", "fallback", "features", "tmdb"):
-            if section in entry and not isinstance(entry[section], dict):
-                fail(f"{slug}.{section} must be an object")
-        if entry.get("tmdb", {}).get("api_key", "") and not entry["tmdb"].get("use_direct_api", False):
-            print(f"WARNING: {slug} has a key but direct mode is disabled")
-    raw = CONFIG_PATH.read_text(encoding="utf-8")
-    if re.search(r"ca-app-pub-(?!3940256099942544)", raw):
-        print("WARNING: production-shaped ad IDs found; verify before publishing")
-    print(f"OK: validated schema v{config['schema_version']} config v{config['config_version']} for {len(EXPECTED)} apps")
+        for label, value in validate_ads(slug, entry):
+            if value in all_ids:
+                fail(f"duplicate non-empty ad ID {value!r}: {label} and {all_ids[value]}")
+            all_ids[value] = label
+    print(f"OK: validated config v{config['config_version']} for {len(EXPECTED)} apps; catalog v{catalog['version']}; unique non-empty IDs={len(all_ids)}")
 
 
 if __name__ == "__main__":

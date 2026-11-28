@@ -17,7 +17,11 @@ import 'package:nineanime/core/theme/app_theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  try {
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  } catch (e) {
+    if (kDebugMode) debugPrint('[FCM] Background handler skipped: $e');
+  }
 
   try {
     await MonitoringService.initialize();
@@ -77,7 +81,7 @@ class _DramacoolAppState extends ConsumerState<DramacoolApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'قصة عشق الأصلي',
+      title: 'HiAnime - Watch Anime TV',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
       builder: (context, child) {

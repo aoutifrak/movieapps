@@ -2,9 +2,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Utility to open a YouTube trailer without an interstitial interruption.
 class TrailerInterstitialGuard {
-  static void openTrailer({
-    required String videoKey,
-  }) {
+  static void openTrailer({required String videoKey}) {
     _launchYouTube(videoKey);
   }
 

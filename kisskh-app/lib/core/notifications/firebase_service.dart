@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:kisskh/core/network/api_client.dart';
 
 final firebaseMessagingProvider = Provider<FirebaseMessaging>((ref) {
   return FirebaseMessaging.instance;
@@ -16,26 +15,21 @@ final flutterLocalNotificationsPluginProvider =
       return FlutterLocalNotificationsPlugin();
     });
 
-final firebaseNotificationServiceProvider = Provider<
-  FirebaseNotificationService
->((ref) {
-  final messaging = ref.watch(firebaseMessagingProvider);
-  final apiClient = ref.watch(apiClientProvider);
-  final localNotifications = ref.watch(flutterLocalNotificationsPluginProvider);
-  return FirebaseNotificationService(messaging, apiClient, localNotifications);
-});
+final firebaseNotificationServiceProvider =
+    Provider<FirebaseNotificationService>((ref) {
+      final messaging = ref.watch(firebaseMessagingProvider);
+      final localNotifications = ref.watch(
+        flutterLocalNotificationsPluginProvider,
+      );
+      return FirebaseNotificationService(messaging, localNotifications);
+    });
 
 class FirebaseNotificationService {
   final FirebaseMessaging _messaging;
-  final ApiClient _apiClient;
   final FlutterLocalNotificationsPlugin _localNotifications;
   bool _initialized = false;
 
-  FirebaseNotificationService(
-    this._messaging,
-    this._apiClient,
-    this._localNotifications,
-  );
+  FirebaseNotificationService(this._messaging, this._localNotifications);
 
   bool get isInitialized => _initialized;
 
@@ -83,13 +77,6 @@ class FirebaseNotificationService {
     }
 
     await _createNotificationChannels();
-
-    final token = await _messaging.getToken();
-    if (token != null) {
-      await _registerToken(token);
-    }
-
-    _messaging.onTokenRefresh.listen(_registerToken);
 
     FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
 
@@ -160,24 +147,6 @@ class FirebaseNotificationService {
           AndroidFlutterLocalNotificationsPlugin
         >()
         ?.createNotificationChannel(recommendationsChannel);
-  }
-
-  Future<void> _registerToken(String token) async {
-    try {
-      await _apiClient.post(
-        '/api/devices/register',
-        data: {'token': token, 'platform': 'android', 'appVersion': '1.0.0'},
-      );
-      if (kDebugMode) {
-        final preview =
-            token.length <= 8 ? token : '${token.substring(0, 8)}...';
-        debugPrint('[FCM] Token registered: $preview');
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[FCM] Token registration failed: $e');
-      }
-    }
   }
 
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
@@ -264,23 +233,9 @@ class FirebaseNotificationService {
     }
   }
 
-  Future<void> subscribeToTopic(String topic) async {
-    await _messaging.subscribeToTopic(topic);
-    try {
-      await _apiClient.post(
-        '/api/subscriptions/subscribe',
-        data: {'token': await _messaging.getToken(), 'topic': topic},
-      );
-    } catch (_) {}
-  }
+  Future<void> subscribeToTopic(String topic) =>
+      _messaging.subscribeToTopic(topic);
 
-  Future<void> unsubscribeFromTopic(String topic) async {
-    await _messaging.unsubscribeFromTopic(topic);
-    try {
-      await _apiClient.post(
-        '/api/subscriptions/unsubscribe',
-        data: {'token': await _messaging.getToken(), 'topic': topic},
-      );
-    } catch (_) {}
-  }
+  Future<void> unsubscribeFromTopic(String topic) =>
+      _messaging.unsubscribeFromTopic(topic);
 }

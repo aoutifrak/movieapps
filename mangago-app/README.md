@@ -1,7 +1,7 @@
 # YouCine TV — Mobile App
 
-Flutter Android application for browsing movie trailers,
-TMDB metadata, and TV show information.
+Flutter Android application for browsing project-owned movie and series catalog data,
+trailers, credits, recommendations, and genres from raw GitHub.
 
 ## Tech Stack
 

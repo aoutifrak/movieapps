@@ -83,7 +83,7 @@ class SettingsScreen extends ConsumerWidget {
                 const _SectionHeader(title: 'About'),
                 ListTile(
                   leading: const Icon(Icons.info_outline),
-                  title: const Text('عن bilibili'),
+                  title: const Text('عن YouCine TV'),
                   subtitle: FutureBuilder<PackageInfo>(
                     future: PackageInfo.fromPlatform(),
                     builder: (context, snapshot) {

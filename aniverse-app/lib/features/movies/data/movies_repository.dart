@@ -1,64 +1,110 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:aniverse/core/config/remote_app_config_provider.dart';
 import 'package:aniverse/core/models/cast_member.dart';
+import 'package:aniverse/core/models/genre.dart';
 import 'package:aniverse/core/models/movie.dart';
 import 'package:aniverse/core/models/movie_detail.dart';
-import 'package:aniverse/core/network/api_client.dart';
-import 'package:aniverse/core/config/remote_app_config_provider.dart';
 import 'package:aniverse/core/models/remote_app_config.dart';
+import 'package:aniverse/core/network/catalog_client.dart';
 
-final moviesRepositoryProvider = Provider<MoviesRepository>((ref) {
-  return MoviesRepository(
-    ref.watch(apiClientProvider),
+final moviesRepositoryProvider = Provider<MoviesRepository>(
+  (ref) => MoviesRepository(
     ref.watch(remoteAppConfigProvider.future),
-  );
-});
+    ref.watch(catalogClientProvider),
+  ),
+);
 
 class MoviesRepository {
-  final ApiClient _apiClient;
   final Future<RemoteAppConfig>? _runtimeConfig;
+  final CatalogClient? _catalog;
 
-  MoviesRepository(this._apiClient, [this._runtimeConfig]);
+  MoviesRepository([this._runtimeConfig, this._catalog]);
 
-  Future<bool> get _enabled async =>
-      (await (_runtimeConfig ?? Future.value(RemoteAppConfig.safeDefaults())))
-          .moviesEnabled;
+  Future<bool> _enabled() async =>
+      _runtimeConfig == null ? true : (await _runtimeConfig!).moviesEnabled;
+  Future<List<Map<String, dynamic>>> _records() async =>
+      _catalog == null || !(await _enabled()) ? const [] : _catalog!.movies();
 
   Future<Map<String, dynamic>> getMoviesByCategory(
     String category, {
     int page = 1,
     int? genreId,
+  }) => getAnimeByCategory(category, page: page, genreId: genreId);
+
+  Future<Map<String, dynamic>> getAnimeByCategory(
+    String category, {
+    int page = 1,
+    int? genreId,
   }) async {
-    if (!await _enabled) return {'results': <dynamic>[], 'total_pages': 0};
-    final params = <String, dynamic>{'page': page};
-    if (genreId != null) params['with_genres'] = genreId;
-    return await _apiClient.get(
-      '/api/movies/$category',
-      queryParameters: params,
-    );
+    final records = await _records();
+    final filtered =
+        records.where((item) {
+          final inCategory =
+              (item['categories'] as List<dynamic>?)?.contains(category) ==
+              true;
+          final genres =
+              (item['genre_ids'] as List<dynamic>?)?.cast<int>() ??
+              const <int>[];
+          return inCategory && (genreId == null || genres.contains(genreId));
+        }).toList();
+    const pageSize = 20;
+    final start = (page - 1) * pageSize;
+    final end = (start + pageSize).clamp(0, filtered.length);
+    return {
+      'results':
+          start >= filtered.length ? <dynamic>[] : filtered.sublist(start, end),
+      'total_pages': filtered.isEmpty ? 0 : (filtered.length / pageSize).ceil(),
+    };
+  }
+
+  Future<Map<String, dynamic>> _record(int id) async {
+    final record =
+        (await _records()).where((item) => item['id'] == id).firstOrNull;
+    if (record == null)
+      throw StateError('Movie is not present in the project catalog: $id');
+    return record;
   }
 
   Future<MovieDetail> getMovieDetail(int id) async {
-    if (!await _enabled)
-      throw StateError('Movies are disabled by runtime configuration');
-    final data = await _apiClient.get('/api/movies/$id');
-    return MovieDetail.fromJson(data);
+    final record = await _record(id);
+    final genres = await _genres(record['genre_ids']);
+    return MovieDetail.fromJson({...record, 'genres': genres});
   }
 
   Future<List<CastMember>> getMovieCredits(int id) async {
-    if (!await _enabled) return const [];
-    final data = await _apiClient.get('/api/movies/$id/credits');
-    final cast = (data['cast'] as List<dynamic>?) ?? [];
-    return cast
-        .map((json) => CastMember.fromJson(json as Map<String, dynamic>))
-        .toList();
+    final cast = (await _record(id))['credits']?['cast'];
+    return cast is List
+        ? cast
+            .whereType<Map>()
+            .map((item) => CastMember.fromJson(Map<String, dynamic>.from(item)))
+            .toList()
+        : const [];
   }
 
   Future<List<Movie>> getMovieRecommendations(int id) async {
-    if (!await _enabled) return const [];
-    final data = await _apiClient.get('/api/movies/$id/recommendations');
-    final results = (data['results'] as List<dynamic>?) ?? [];
-    return results
-        .map((json) => Movie.fromJson(json as Map<String, dynamic>))
+    final record = await _record(id);
+    final ids =
+        (record['recommendation_ids'] as List<dynamic>?)?.cast<int>() ??
+        const <int>[];
+    final records = await _records();
+    return records
+        .where((item) => ids.contains(item['id']))
+        .map(Movie.fromJson)
         .toList();
   }
+
+  Future<List<Genre>> _genres(dynamic ids) async {
+    final values = (ids as List<dynamic>?)?.cast<int>() ?? const <int>[];
+    final document = await _catalog!.genres();
+    final source = (document['genres']?['movie'] as List<dynamic>?) ?? const [];
+    return source
+        .whereType<Map>()
+        .where((item) => values.contains(item['id']))
+        .map((item) => Genre.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
+  }
+}
+
+extension<T> on Iterable<T> {
+  T? get firstOrNull => isEmpty ? null : first;
 }

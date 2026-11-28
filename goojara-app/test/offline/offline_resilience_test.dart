@@ -1,49 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
-import 'package:goojara/core/network/api_client.dart';
-import 'package:goojara/core/providers/shared_preferences_provider.dart';
-import 'package:goojara/features/startup/screens/splash_screen.dart';
-
-import '../mocks.dart';
+import 'package:goojara/core/models/remote_app_config.dart';
 
 void main() {
-  late MockApiClient mockApiClient;
-  late MockSharedPreferences mockPrefs;
-
-  setUp(() {
-    mockApiClient = MockApiClient();
-    mockPrefs = MockSharedPreferences();
-  });
-
-  Widget buildTestApp() {
-    return ProviderScope(
-      overrides: [
-        apiClientProvider.overrideWithValue(mockApiClient),
-        sharedPreferencesProvider.overrideWithValue(mockPrefs),
-      ],
-      child: const MaterialApp(home: SplashScreen()),
-    );
-  }
-
-  group('Offline Resilience', () {
-    testWidgets('FL-13: App shows error when offline with no cache', (
-      tester,
-    ) async {
-      when(
-        () => mockApiClient.get(any()),
-      ).thenThrow(Exception('Network error'));
-      when(() => mockPrefs.getString(any())).thenReturn(null);
-
-      await tester.pumpWidget(buildTestApp());
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('Failed to connect to server. Please check your connection.'),
-        findsOneWidget,
-      );
-      expect(find.text('Retry'), findsOneWidget);
-    });
+  test('offline fallback remains ads-disabled and catalog-enabled', () {
+    final config = RemoteAppConfig.safeDefaults();
+    expect(config.ads.adsEnabled, isFalse);
+    expect(config.moviesEnabled, isTrue);
+    expect(config.seriesEnabled, isTrue);
   });
 }

@@ -1,5 +1,5 @@
 name: hdhub4u
-description: "Watch HD movies and shows. Stream quality content online."
+description: "Watch anime, explore episodes, and discover new series. Your ultimate anime streaming companion."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -23,14 +23,13 @@ dependencies:
   flutter_cache_manager: ^3.3.1
   shared_preferences: ^2.2.2
   shimmer: ^3.0.0
-  smooth_page_indicator: ^2.0.1
+  smooth_page_indicator: 1.2.1
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   google_mobile_ads: ^6.0.0
   gma_mediation_meta: ^1.5.0
   url_launcher: ^6.3.2
   package_info_plus: ^9.0.1
-  flutter_svg: ^2.2.2
   firebase_core: ^4.7.0
   firebase_crashlytics: ^5.2.0
   firebase_analytics: ^12.3.0
@@ -58,7 +57,6 @@ flutter:
   assets:
     - .env.development
     - .env.production
-    - assets/images/tmdb_logo.svg
 
 flutter_icons:
   android: "launcher_icon"

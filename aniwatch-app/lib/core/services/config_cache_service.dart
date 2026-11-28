@@ -28,6 +28,22 @@ class ConfigCacheService {
   Future<void> cacheRuntimeConfig(Map<String, dynamic> config) =>
       cacheAdsConfig(config);
 
+  Future<void> cacheCatalog(String key, Map<String, dynamic> document) async {
+    await _prefs.setString('catalog_$key', jsonEncode(document));
+    await _prefs.setInt(
+      'catalog_${key}_fetched_at',
+      DateTime.now().millisecondsSinceEpoch,
+    );
+  }
+
+  Map<String, dynamic>? getCachedCatalog(String key, {Duration? maxAge}) {
+    if (_isStale('catalog_${key}_fetched_at', maxAge)) return null;
+    final jsonString = _prefs.getString('catalog_$key');
+    if (jsonString == null) return null;
+    final decoded = jsonDecode(jsonString);
+    return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+  }
+
   Map<String, dynamic>? getCachedRuntimeConfig({Duration? maxAge}) =>
       getCachedAdsConfig(maxAge: maxAge);
 
@@ -54,6 +70,10 @@ class ConfigCacheService {
   }
 
   Future<void> clearCache() async {
+    for (final key in const ['movies', 'series', 'genres']) {
+      await _prefs.remove('catalog_$key');
+      await _prefs.remove('catalog_${key}_fetched_at');
+    }
     await _prefs.remove(_appConfigKey);
     await _prefs.remove(_adsConfigKey);
     await _prefs.remove(_appConfigFetchedAtKey);

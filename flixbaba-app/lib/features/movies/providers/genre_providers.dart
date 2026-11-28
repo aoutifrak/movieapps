@@ -1,24 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flixbaba/core/models/genre.dart';
-import 'package:flixbaba/core/network/api_client.dart';
 import 'package:flixbaba/core/config/remote_app_config_provider.dart';
+import 'package:flixbaba/core/models/genre.dart';
+import 'package:flixbaba/core/network/catalog_client.dart';
 
 final movieGenresProvider = FutureProvider<List<Genre>>((ref) async {
   if (!ref.watch(moviesEnabledProvider)) return const [];
-  final apiClient = ref.watch(apiClientProvider);
-  final data = await apiClient.get('/api/genres/movie');
-  final genres = (data['genres'] as List<dynamic>?) ?? [];
+  final data = await ref.watch(catalogClientProvider).genres();
+  final genres = (data['genres']?['movie'] as List<dynamic>?) ?? const [];
   return genres
-      .map((json) => Genre.fromJson(json as Map<String, dynamic>))
+      .whereType<Map>()
+      .map((json) => Genre.fromJson(Map<String, dynamic>.from(json)))
       .toList();
 });
 
 final tvGenresProvider = FutureProvider<List<Genre>>((ref) async {
   if (!ref.watch(seriesEnabledProvider)) return const [];
-  final apiClient = ref.watch(apiClientProvider);
-  final data = await apiClient.get('/api/genres/tv');
-  final genres = (data['genres'] as List<dynamic>?) ?? [];
+  final data = await ref.watch(catalogClientProvider).genres();
+  final genres = (data['genres']?['tv'] as List<dynamic>?) ?? const [];
   return genres
-      .map((json) => Genre.fromJson(json as Map<String, dynamic>))
+      .whereType<Map>()
+      .map((json) => Genre.fromJson(Map<String, dynamic>.from(json)))
       .toList();
 });

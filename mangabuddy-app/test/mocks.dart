@@ -4,7 +4,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hive/hive.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mangabuddy/core/network/api_client.dart';
 import 'package:mangabuddy/core/services/config_cache_service.dart';
 import 'package:mangabuddy/core/services/favorites_service.dart';
 import 'package:mangabuddy/core/services/recently_viewed_service.dart';
@@ -18,8 +17,6 @@ class MockDio extends Mock implements Dio {}
 class MockBox extends Mock implements Box<dynamic> {}
 
 class MockSharedPreferences extends Mock implements SharedPreferences {}
-
-class MockApiClient extends Mock implements ApiClient {}
 
 class MockConfigCacheService extends Mock implements ConfigCacheService {}
 

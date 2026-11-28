@@ -26,14 +26,11 @@ final remoteAppConfigProvider = FutureProvider<RemoteAppConfig>((ref) async {
   final cache = ref.watch(configCacheServiceProvider);
   Map<String, dynamic>? document;
   try {
-    document = await _fetch(client);
+    final response = await client.get<dynamic>(Env.adsConfigUrl);
+    if (response.data is Map)
+      document = Map<String, dynamic>.from(response.data as Map);
   } catch (_) {
-    try {
-      await Future<void>.delayed(const Duration(milliseconds: 800));
-      document = await _fetch(client);
-    } catch (_) {
-      document = cache.getCachedRuntimeConfig(maxAge: _configCacheAge);
-    }
+    document = cache.getCachedRuntimeConfig(maxAge: _configCacheAge);
   }
   if (document != null) {
     await cache.cacheRuntimeConfig(document);
@@ -51,48 +48,13 @@ final remoteAppConfigProvider = FutureProvider<RemoteAppConfig>((ref) async {
   return RemoteAppConfig.safeDefaults();
 });
 
-Future<Map<String, dynamic>> _fetch(Dio client) async {
-  final response = await client.get<dynamic>(
-    Env.adsConfigUrl,
-    queryParameters: {'v': DateTime.now().millisecondsSinceEpoch},
-    options: Options(headers: const {'If-None-Match': 'no-cache'}),
-  );
-  final data = response.data;
-  if (data is Map) return Map<String, dynamic>.from(data);
-  throw const FormatException(
-    'Shared runtime config endpoint returned a non-object response',
-  );
-}
-
 final moviesEnabledProvider = Provider<bool>(
-  (ref) => ref.watch(
-    remoteAppConfigProvider.select(
-      (state) => state.maybeWhen(
-        data: (config) => config.moviesEnabled,
-        orElse: () => true,
-      ),
-    ),
-  ),
+  (ref) => ref
+      .watch(remoteAppConfigProvider)
+      .maybeWhen(data: (config) => config.moviesEnabled, orElse: () => true),
 );
-
 final seriesEnabledProvider = Provider<bool>(
-  (ref) => ref.watch(
-    remoteAppConfigProvider.select(
-      (state) => state.maybeWhen(
-        data: (config) => config.seriesEnabled,
-        orElse: () => true,
-      ),
-    ),
-  ),
-);
-
-final tmdbApiKeyProvider = Provider<String>(
-  (ref) => ref.watch(
-    remoteAppConfigProvider.select(
-      (state) => state.maybeWhen(
-        data: (config) => config.tmdbApiKey,
-        orElse: () => '',
-      ),
-    ),
-  ),
+  (ref) => ref
+      .watch(remoteAppConfigProvider)
+      .maybeWhen(data: (config) => config.seriesEnabled, orElse: () => true),
 );

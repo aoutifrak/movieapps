@@ -1,68 +1,40 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hdhub4u/core/models/movie.dart';
-import 'package:hdhub4u/core/network/api_client.dart';
 import 'package:hdhub4u/core/config/remote_app_config_provider.dart';
+import 'package:hdhub4u/core/models/movie.dart';
 import 'package:hdhub4u/core/models/remote_app_config.dart';
+import 'package:hdhub4u/core/network/catalog_client.dart';
 
-final homeRepositoryProvider = Provider<HomeRepository>((ref) {
-  return HomeRepository(
-    ref.watch(apiClientProvider),
+final homeRepositoryProvider = Provider<HomeRepository>(
+  (ref) => HomeRepository(
     ref.watch(remoteAppConfigProvider.future),
-  );
-});
+    ref.watch(catalogClientProvider),
+  ),
+);
 
 class HomeRepository {
-  final ApiClient _apiClient;
   final Future<RemoteAppConfig>? _runtimeConfig;
+  final CatalogClient? _catalog;
 
-  HomeRepository(this._apiClient, [this._runtimeConfig]);
+  HomeRepository([this._runtimeConfig, this._catalog]);
 
-  Future<bool> get _enabled async =>
-      (await (_runtimeConfig ?? Future.value(RemoteAppConfig.safeDefaults())))
-          .moviesEnabled;
-
-  Future<List<Movie>> getTrendingMovies() async {
-    if (!await _enabled) return const [];
-    final data = await _apiClient.get('/api/movies/trending');
-    final results = (data['results'] as List<dynamic>?) ?? [];
-    return results
-        .map((json) => Movie.fromJson(json as Map<String, dynamic>))
+  Future<List<Movie>> _category(String category) async {
+    if (_catalog == null || !(await _moviesEnabled())) return const [];
+    final items = await _catalog!.movies();
+    return items
+        .where(
+          (item) =>
+              (item['categories'] as List<dynamic>?)?.contains(category) ==
+              true,
+        )
+        .map(Movie.fromJson)
         .toList();
   }
 
-  Future<List<Movie>> getPopularMovies() async {
-    if (!await _enabled) return const [];
-    final data = await _apiClient.get('/api/movies/popular');
-    final results = (data['results'] as List<dynamic>?) ?? [];
-    return results
-        .map((json) => Movie.fromJson(json as Map<String, dynamic>))
-        .toList();
-  }
-
-  Future<List<Movie>> getTopRatedMovies() async {
-    if (!await _enabled) return const [];
-    final data = await _apiClient.get('/api/movies/top-rated');
-    final results = (data['results'] as List<dynamic>?) ?? [];
-    return results
-        .map((json) => Movie.fromJson(json as Map<String, dynamic>))
-        .toList();
-  }
-
-  Future<List<Movie>> getUpcomingMovies() async {
-    if (!await _enabled) return const [];
-    final data = await _apiClient.get('/api/movies/upcoming');
-    final results = (data['results'] as List<dynamic>?) ?? [];
-    return results
-        .map((json) => Movie.fromJson(json as Map<String, dynamic>))
-        .toList();
-  }
-
-  Future<List<Movie>> getNowPlayingMovies() async {
-    if (!await _enabled) return const [];
-    final data = await _apiClient.get('/api/movies/now-playing');
-    final results = (data['results'] as List<dynamic>?) ?? [];
-    return results
-        .map((json) => Movie.fromJson(json as Map<String, dynamic>))
-        .toList();
-  }
+  Future<bool> _moviesEnabled() async =>
+      _runtimeConfig == null ? true : (await _runtimeConfig!).moviesEnabled;
+  Future<List<Movie>> getTrendingMovies() => _category('trending');
+  Future<List<Movie>> getPopularMovies() => _category('popular');
+  Future<List<Movie>> getTopRatedMovies() => _category('top_rated');
+  Future<List<Movie>> getUpcomingMovies() => _category('upcoming');
+  Future<List<Movie>> getNowPlayingMovies() => _category('now_playing');
 }

@@ -44,7 +44,7 @@ class AdsConfig {
     this.showBeforeTrailer = false,
     this.disableAdsIfConfigFails = true,
   }) : interstitialClickInterval =
-           interstitialClickInterval < 1 ? 1 : interstitialClickInterval;
+           interstitialClickInterval < 2 ? 2 : interstitialClickInterval;
 
   factory AdsConfig.fromJson(Map<String, dynamic> json) {
     final admob = json['admob'] as Map<String, dynamic>? ?? {};
@@ -59,21 +59,29 @@ class AdsConfig {
     final native = _string(admob['native_list']);
     final rewarded = _string(admob['rewarded_optional']);
     final testMode = json['test_mode'] == true;
-    final idsAreValid = testMode
-        ? _isCanonicalTestConfig(
-            appId,
-            bannerHome,
-            bannerDetails,
-            interstitial,
-            native,
-          )
-        : _isProductionConfig(appId, bannerHome, bannerDetails, interstitial, native);
+    final idsAreValid =
+        testMode
+            ? _isCanonicalTestConfig(
+              appId,
+              bannerHome,
+              bannerDetails,
+              interstitial,
+              native,
+            )
+            : _isProductionConfig(
+              appId,
+              bannerHome,
+              bannerDetails,
+              interstitial,
+              native,
+            );
 
     return AdsConfig(
       adsEnabled: json['ads_enabled'] == true && idsAreValid,
-      primaryNetwork: _string(json['primary_network']).isEmpty
-          ? 'admob'
-          : _string(json['primary_network']),
+      primaryNetwork:
+          _string(json['primary_network']).isEmpty
+              ? 'admob'
+              : _string(json['primary_network']),
       metaMediationEnabled: json['meta_mediation_enabled'] == true,
       testMode: testMode && idsAreValid,
       admobAndroidAppId: appId.isEmpty ? null : appId,
@@ -83,14 +91,22 @@ class AdsConfig {
       admobNativeList: native.isEmpty ? null : native,
       admobRewardedOptional: rewarded.isEmpty ? null : rewarded,
       metaEnabled: meta['enabled'] == true,
-      metaPlacementId: _string(meta['placement_id']).isEmpty
-          ? null
-          : _string(meta['placement_id']),
+      metaPlacementId:
+          _string(meta['placement_id']).isEmpty
+              ? null
+              : _string(meta['placement_id']),
       metaUseAdmobMediation: meta['use_admob_mediation'] == true,
-      // Force interstitial after every action - ignore remote config
-      interstitialClickInterval: 1,
-      interstitialMinSecondsBetween: 0,
-      showBeforeTrailer: false,
+      interstitialClickInterval: _intAtLeast(
+        frequency['interstitial_click_interval'],
+        2,
+        2,
+      ),
+      interstitialMinSecondsBetween: _intAtLeast(
+        frequency['interstitial_min_seconds_between'],
+        0,
+        0,
+      ),
+      showBeforeTrailer: frequency['show_before_trailer'] == true,
       disableAdsIfConfigFails: fallback['disable_ads_if_config_fails'] == true,
     );
   }
@@ -121,7 +137,8 @@ class AdsConfig {
     if (!canServeAds) return null;
     if (testMode) return allowDebugTestIds ? testId : null;
     if (remoteId == null || remoteId.isEmpty) return null;
-    if (!_unitIdPattern.hasMatch(remoteId) || remoteId.contains(_testPublisher)) {
+    if (!_unitIdPattern.hasMatch(remoteId) ||
+        remoteId.contains(_testPublisher)) {
       return null;
     }
     return remoteId;

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "genres": {
+    "movie": [
+      { "id": 1, "name": "Adventure" },
+      { "id": 2, "name": "Comedy" },
+      { "id": 3, "name": "Drama" },
+      { "id": 4, "name": "Documentary" }
+    ],
+    "tv": [
+      { "id": 1, "name": "Adventure" },
+      { "id": 2, "name": "Comedy" },
+      { "id": 3, "name": "Drama" },
+      { "id": 4, "name": "Documentary" }
+    ]
+  }
+}

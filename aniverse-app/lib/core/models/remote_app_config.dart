@@ -1,73 +1,71 @@
 import 'package:aniverse/features/ads/data/ads_config.dart';
 
-/// The merged per-app entry from the public shared runtime document.
+/// Strictly selected per-app entry from the public raw GitHub runtime document.
 class RemoteAppConfig {
   final AdsConfig ads;
   final bool moviesEnabled;
   final bool seriesEnabled;
-  final String tmdbApiKey;
-  final String tmdbApiBaseUrl;
-  final bool useDirectTmdbApi;
+  final String moviesUrl;
+  final String seriesUrl;
+  final String genresUrl;
 
   const RemoteAppConfig({
     required this.ads,
     required this.moviesEnabled,
     required this.seriesEnabled,
-    required this.tmdbApiKey,
-    required this.tmdbApiBaseUrl,
-    required this.useDirectTmdbApi,
+    required this.moviesUrl,
+    required this.seriesUrl,
+    required this.genresUrl,
   });
 
   factory RemoteAppConfig.safeDefaults() => RemoteAppConfig(
     ads: AdsConfig.disabled(),
     moviesEnabled: true,
     seriesEnabled: true,
-    tmdbApiKey: '',
-    tmdbApiBaseUrl: 'https://api.themoviedb.org/3',
-    useDirectTmdbApi: false,
+    moviesUrl:
+        'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/movies.v1.json',
+    seriesUrl:
+        'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/series.v1.json',
+    genresUrl:
+        'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/genres.v1.json',
   );
-
-  bool get hasDirectTmdbAccess => useDirectTmdbApi && tmdbApiKey.isNotEmpty;
 
   factory RemoteAppConfig.fromDocument(
     Map<String, dynamic> document, {
     required String slug,
     required String packageName,
   }) {
-    final apps = document['apps'];
+    final apps = _map(document['apps']);
     final defaults = _map(document['defaults']);
-    final hasApps = document.containsKey('apps');
-    Map<String, dynamic> selected;
-    if (hasApps) {
-      if (apps is! Map) {
-        throw const FormatException('Runtime config apps must be an object');
-      }
-      if (!apps.containsKey(slug)) {
-        throw FormatException('Runtime config is missing app entry: $slug');
-      }
-      final rawEntry = apps[slug];
-      if (rawEntry is! Map) {
-        throw FormatException(
-          'Runtime config app entry must be an object: $slug',
-        );
-      }
-      selected = _map(rawEntry);
-    } else {
-      selected = <String, dynamic>{};
-    }
-    final legacy =
-        hasApps || document.containsKey('defaults')
-            ? <String, dynamic>{}
-            : document;
-    final merged = _deepMerge(_deepMerge(defaults, selected), legacy);
-    final package = merged['package'];
-    if (package != null && package != packageName) {
+    final selected = _map(apps[slug]);
+    if (selected.isEmpty)
+      throw FormatException('Runtime config is missing app entry: $slug');
+    if (selected['package'] != packageName)
       throw FormatException('Runtime config package mismatch for $slug');
-    }
-    final features = _map(merged['features']);
-    final tmdb = _map(merged['tmdb']);
+    const requiredAds = <String>{
+      'ads_enabled',
+      'primary_network',
+      'meta_mediation_enabled',
+      'test_mode',
+      'admob',
+      'meta',
+      'frequency',
+      'fallback',
+    };
+    if (!requiredAds.every(selected.containsKey))
+      throw FormatException(
+        'Runtime config app entry is missing complete ads block: $slug',
+      );
+    final catalog = _map(document['catalog']);
+    final selectedFeatures = selected['features'];
+    final features = _map(
+      selectedFeatures is Map ? selectedFeatures : defaults['features'],
+    );
+    final moviesUrl = _url(catalog['movies_url']);
+    final seriesUrl = _url(catalog['series_url']);
+    final genresUrl = _url(catalog['genres_url']);
     return RemoteAppConfig(
-      ads: AdsConfig.fromJson(merged),
+      ads: AdsConfig.fromJson(selected),
       moviesEnabled:
           features['movies_enabled'] is bool
               ? features['movies_enabled'] as bool
@@ -76,37 +74,28 @@ class RemoteAppConfig {
           features['series_enabled'] is bool
               ? features['series_enabled'] as bool
               : true,
-      tmdbApiKey: _string(tmdb['api_key']),
-      tmdbApiBaseUrl:
-          _string(tmdb['api_base_url']).isEmpty
-              ? 'https://api.themoviedb.org/3'
-              : _string(tmdb['api_base_url']),
-      useDirectTmdbApi:
-          tmdb['use_direct_api'] == true && _string(tmdb['api_key']).isNotEmpty,
+      moviesUrl: moviesUrl,
+      seriesUrl: seriesUrl,
+      genresUrl: genresUrl,
     );
   }
 
   static Map<String, dynamic> _map(dynamic value) =>
       value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
 
-  static String _string(dynamic value) => value is String ? value.trim() : '';
-
-  static Map<String, dynamic> _deepMerge(
-    Map<String, dynamic> base,
-    Map<String, dynamic> override,
-  ) {
-    final result = <String, dynamic>{...base};
-    for (final entry in override.entries) {
-      final current = result[entry.key];
-      if (current is Map && entry.value is Map) {
-        result[entry.key] = _deepMerge(
-          Map<String, dynamic>.from(current),
-          Map<String, dynamic>.from(entry.value as Map),
-        );
-      } else {
-        result[entry.key] = entry.value;
-      }
+  static String _url(dynamic value) {
+    final url = value is String ? value.trim() : '';
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.host != 'raw.githubusercontent.com' ||
+        !url.startsWith(
+          'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/',
+        )) {
+      throw const FormatException(
+        'Runtime catalog URL is not an allowed project raw GitHub URL',
+      );
     }
-    return result;
+    return url;
   }
 }

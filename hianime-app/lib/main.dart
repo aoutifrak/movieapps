@@ -17,7 +17,11 @@ import 'package:hianime/core/theme/app_theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  try {
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  } catch (e) {
+    if (kDebugMode) debugPrint('[FCM] Background handler skipped: $e');
+  }
 
   try {
     await MonitoringService.initialize();

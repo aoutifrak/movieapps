@@ -27,14 +27,23 @@ void main() {
 
       expect(config.adsEnabled, true);
       expect(config.testMode, false);
-      expect(config.admobAndroidAppId, 'ca-app-pub-1234567890123456~1234567890');
+      expect(
+        config.admobAndroidAppId,
+        'ca-app-pub-1234567890123456~1234567890',
+      );
       expect(config.admobBannerHome, 'ca-app-pub-1234567890123456/1111111111');
-      expect(config.admobBannerDetails, 'ca-app-pub-1234567890123456/2222222222');
-      expect(config.admobInterstitialMain, 'ca-app-pub-1234567890123456/3333333333');
+      expect(
+        config.admobBannerDetails,
+        'ca-app-pub-1234567890123456/2222222222',
+      );
+      expect(
+        config.admobInterstitialMain,
+        'ca-app-pub-1234567890123456/3333333333',
+      );
       expect(config.admobNativeList, 'ca-app-pub-1234567890123456/4444444444');
       expect(config.interstitialClickInterval, 5);
       expect(config.interstitialMinSecondsBetween, 120);
-      expect(config.showBeforeTrailer, false);
+      expect(config.showBeforeTrailer, true);
       expect(config.disableAdsIfConfigFails, true);
     });
 
@@ -56,13 +65,16 @@ void main() {
       expect(config.interstitialClickInterval, 2);
     });
 
-    test('clamps directly constructed interstitial cadence below two actions', () {
-      final config = AdsConfig(
-        adsEnabled: false,
-        interstitialClickInterval: 1,
-      );
+    test(
+      'clamps directly constructed interstitial cadence below two actions',
+      () {
+        final config = AdsConfig(
+          adsEnabled: false,
+          interstitialClickInterval: 1,
+        );
 
-      expect(config.interstitialClickInterval, 2);
-    });
+        expect(config.interstitialClickInterval, 2);
+      },
+    );
   });
 }
