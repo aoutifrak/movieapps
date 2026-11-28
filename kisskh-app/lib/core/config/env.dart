@@ -6,7 +6,7 @@ class Env {
 
   static String get adsConfigUrl =>
       dotenv.env['ADS_CONFIG_URL'] ??
-      'https://raw.githubusercontent.com/OWNER/REPOSITORY/main/movie-app-config/config.json';
+      'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/config.json';
 
   static String get appApiSecret => dotenv.env['APP_API_SECRET']?.trim() ?? '';
 

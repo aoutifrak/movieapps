@@ -1,20 +1,22 @@
 # Shared movie app runtime configuration
 
-This folder is a GitHub-ready, public runtime configuration document for the 11 Flutter apps in the parent workspace. It is intentionally not published by this workspace and contains no GitHub credentials or real TMDB secret.
+This folder contains the public runtime configuration document for the 11 Flutter apps in the parent workspace. It is published at the live, publicly readable endpoint below and contains no GitHub credentials or real TMDB secret.
 
 ## Endpoint
 
-Every app uses this placeholder until publication:
+Every app uses this live public endpoint:
 
-`https://raw.githubusercontent.com/OWNER/REPOSITORY/main/movie-app-config/config.json`
+`https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/config.json`
 
-Replace `OWNER/REPOSITORY` once, after publishing this folder, in each app's `ADS_CONFIG_URL` value and in `lib/core/config/env.dart` fallback. The endpoint is not live until you publish it.
+If the config moves to another repository, update each app's `ADS_CONFIG_URL` value and the `lib/core/config/env.dart` fallback to that repository's raw GitHub URL.
 
-One-command replacement from this workspace after publication:
+One-command replacement for the current publication, or for a future repository migration:
 
 ```bash
-python3 movie-app-config/replace_endpoint.py https://raw.githubusercontent.com/YOUR_OWNER/YOUR_REPOSITORY/main/movie-app-config/config.json
+python3 movie-app-config/replace_endpoint.py https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/config.json
 ```
+
+For a migration, replace the command's URL argument with the new repository's raw URL.
 
 The replacement script only targets the 11 requested app folders, never `youcinetv/`, and is idempotent. Run it twice if you want to verify that the second run reports zero changed files.
 
