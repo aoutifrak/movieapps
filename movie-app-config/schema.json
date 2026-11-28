@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/movie-app-config/schema.json",
+  "title": "Movie app shared runtime configuration",
+  "type": "object",
+  "required": ["schema_version", "config_version", "defaults", "apps"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "config_version": { "type": "integer", "minimum": 1 },
+    "defaults": { "$ref": "#/$defs/appConfig" },
+    "apps": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "allOf": [
+          { "$ref": "#/$defs/appConfig" },
+          {
+            "type": "object",
+            "required": ["package"],
+            "properties": { "package": { "type": "string", "minLength": 1 } }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "appConfig": {
+      "type": "object",
+      "properties": {
+        "package": { "type": "string" },
+        "ads_enabled": { "type": "boolean" },
+        "primary_network": { "type": "string" },
+        "meta_mediation_enabled": { "type": "boolean" },
+        "test_mode": { "type": "boolean" },
+        "admob": { "$ref": "#/$defs/admob" },
+        "meta": { "$ref": "#/$defs/meta" },
+        "frequency": { "$ref": "#/$defs/frequency" },
+        "fallback": { "$ref": "#/$defs/fallback" },
+        "features": { "$ref": "#/$defs/features" },
+        "tmdb": { "$ref": "#/$defs/tmdb" }
+      },
+      "additionalProperties": false
+    },
+    "admob": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "android_app_id": { "type": "string" },
+        "banner_home": { "type": "string" },
+        "banner_details": { "type": "string" },
+        "interstitial_main": { "type": "string" },
+        "native_list": { "type": "string" },
+        "rewarded_optional": { "type": "string" }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "placement_id": { "type": "string" },
+        "use_admob_mediation": { "type": "boolean" }
+      }
+    },
+    "frequency": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "interstitial_click_interval": { "type": "integer", "minimum": 2 },
+        "interstitial_min_seconds_between": { "type": "integer", "minimum": 0 },
+        "show_before_trailer": { "type": "boolean" }
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "disable_ads_if_config_fails": { "type": "boolean" } }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "movies_enabled": { "type": "boolean" },
+        "series_enabled": { "type": "boolean" }
+      }
+    },
+    "tmdb": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "api_key": { "type": "string" },
+        "api_base_url": { "type": "string", "format": "uri" },
+        "use_direct_api": { "type": "boolean" }
+      }
+    }
+  }
+}

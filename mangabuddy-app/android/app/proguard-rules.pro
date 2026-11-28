@@ -1,0 +1,4 @@
+-dontwarn com.facebook.infer.annotation.Nullsafe
+-dontwarn com.facebook.infer.annotation.Nullsafe$Mode
+-dontwarn com.facebook.ads.**
+-keep class com.facebook.ads.** { *; }

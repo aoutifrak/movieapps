@@ -1,0 +1,67 @@
+# Movieapps publication boundary: keep only the requested movie deliverable roots.
+/*
+!/.gitignore
+!/README.md
+!/MOVIEAPPS_PUBLICATION_MANIFEST.md
+!/movie-app-config/
+!/hianime-app/
+!/9anime-app/
+!/kisskh-app/
+!/aniwatch-app/
+!/flixbaba-app/
+!/mangabuddy-app/
+!/mangago-app/
+!/goojara-app/
+!/hdhub4u-app/
+!/animekai-app/
+!/aniverse-app/
+
+# Explicitly unrelated workspace projects and artifacts.
+/ad-config-api/
+/minireels-app/
+/translator-cloudflare-worker/
+/youcinetv/
+/_aab_backup/
+/test-evidence/
+/__pycache__/
+/new.Positions-*.csv
+/play_console_*.md
+/upload_aabs_direct_api.*
+
+# Dependencies, build output, caches, IDE and OS files.
+**/node_modules/
+**/build/
+**/.dart_tool/
+**/.pub-cache/
+**/.gradle/
+**/coverage/
+**/.idea/
+**/.vscode/
+**/*.iml
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.DS_Store
+**/Thumbs.db
+
+# Local environment and credentials: publish examples only.
+**/.env
+**/.env.*
+!**/.env.example
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*service-account*.json
+**/*credential*
+
+# Reused or generated Firebase configuration is not part of this deliverable.
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase.json
+**/firebase_options.dart
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+
+# Evidence and packaged release artifacts.
+**/*evidence*/
+**/*.aab
+**/*.apk
