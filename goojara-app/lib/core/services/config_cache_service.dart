@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ConfigCacheService {
@@ -7,6 +8,7 @@ class ConfigCacheService {
   static const _appConfigFetchedAtKey = 'cached_app_config_fetched_at';
   static const _adsConfigFetchedAtKey = 'cached_ads_config_fetched_at';
   final SharedPreferences _prefs;
+
   ConfigCacheService(this._prefs);
 
   Future<void> cacheAppConfig(Map<String, dynamic> config) async {
@@ -41,14 +43,12 @@ class ConfigCacheService {
 
   Map<String, dynamic>? getCachedApiResponse(String key, {Duration? maxAge}) {
     if (_isStale('tmdb_${key}_fetched_at', maxAge)) return null;
-    final value = _prefs.getString('tmdb_$key');
-    if (value == null) return null;
-    final decoded = jsonDecode(value);
-    return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    return _decode(_prefs.getString('tmdb_$key'));
   }
 
   Map<String, dynamic>? getCachedRuntimeConfig({Duration? maxAge}) =>
       getCachedAdsConfig(maxAge: maxAge);
+
   Map<String, dynamic>? getCachedAppConfig({Duration? maxAge}) {
     if (_isStale(_appConfigFetchedAtKey, maxAge)) return null;
     return _decode(_prefs.getString(_appConfigKey));
@@ -69,8 +69,12 @@ class ConfigCacheService {
 
   Map<String, dynamic>? _decode(String? value) {
     if (value == null) return null;
-    final decoded = jsonDecode(value);
-    return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    try {
+      final decoded = jsonDecode(value);
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   bool _isStale(String fetchedAtKey, Duration? maxAge) {

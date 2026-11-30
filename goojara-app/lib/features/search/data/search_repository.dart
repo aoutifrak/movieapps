@@ -42,8 +42,12 @@ class SearchRepository {
   }
 
   Future<Map<String, dynamic>> searchMovies(String query, {int page = 1}) =>
-      searchAnime(query, page: page);
-  Future<Map<String, dynamic>> searchAnime(String query, {int page = 1}) async {
+      _searchMovies(query, page: page);
+
+  Future<Map<String, dynamic>> _searchMovies(
+    String query, {
+    int page = 1,
+  }) async {
     final config = await _config();
     if (_tmdb == null ||
         config != null && !config.moviesEnabled ||
@@ -51,6 +55,10 @@ class SearchRepository {
       return _empty();
     return _tmdb!.searchMovies(query.trim(), page: page);
   }
+
+  /// Backwards-compatible name retained for older local callers.
+  Future<Map<String, dynamic>> searchAnime(String query, {int page = 1}) =>
+      searchMovies(query, page: page);
 
   Future<Map<String, dynamic>> searchTV(String query, {int page = 1}) async {
     final config = await _config();

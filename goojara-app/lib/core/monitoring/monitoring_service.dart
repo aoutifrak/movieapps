@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:goojara/core/config/firebase_runtime.dart';
 import '../../firebase_options.dart';
 
 abstract interface class AnalyticsSink {
@@ -44,6 +45,15 @@ class MonitoringService {
   };
 
   static Future<void> initialize() async {
+    if (!firebaseConfiguredForGoojara) {
+      if (kDebugMode) {
+        debugPrint(
+          '[Monitoring] Firebase disabled: no package-specific Goojara config',
+        );
+      }
+      return;
+    }
+
     if (kIsWeb) {
       if (kDebugMode) {
         debugPrint(

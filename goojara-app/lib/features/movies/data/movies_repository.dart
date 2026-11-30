@@ -7,25 +7,20 @@ import 'package:goojara/core/models/movie_detail.dart';
 import 'package:goojara/core/models/remote_app_config.dart';
 import 'package:goojara/core/network/tmdb_client.dart';
 
-final moviesRepositoryProvider = Provider<AnimeRepository>(
-  (ref) => AnimeRepository(
+final moviesRepositoryProvider = Provider<MoviesRepository>(
+  (ref) => MoviesRepository(
     ref.watch(remoteAppConfigProvider.future),
     ref.watch(tmdbClientProvider),
   ),
 );
 
-class AnimeRepository {
+class MoviesRepository {
   final Future<RemoteAppConfig>? _runtimeConfig;
   final TmdbClient? _tmdb;
-  AnimeRepository([this._runtimeConfig, this._tmdb]);
+  MoviesRepository([this._runtimeConfig, this._tmdb]);
   Future<bool> _enabled() async =>
       _runtimeConfig == null ? true : (await _runtimeConfig!).moviesEnabled;
   Future<Map<String, dynamic>> getMoviesByCategory(
-    String category, {
-    int page = 1,
-    int? genreId,
-  }) => getAnimeByCategory(category, page: page, genreId: genreId);
-  Future<Map<String, dynamic>> getAnimeByCategory(
     String category, {
     int page = 1,
     int? genreId,
@@ -34,6 +29,13 @@ class AnimeRepository {
       return {'results': <dynamic>[], 'total_pages': 0};
     return _tmdb!.movieCategory(category, page: page, genreId: genreId);
   }
+
+  /// Backwards-compatible name retained for older local callers.
+  Future<Map<String, dynamic>> getAnimeByCategory(
+    String category, {
+    int page = 1,
+    int? genreId,
+  }) => getMoviesByCategory(category, page: page, genreId: genreId);
 
   Future<MovieDetail> getMovieDetail(int id) async {
     if (_tmdb == null || !(await _enabled()))
@@ -83,4 +85,5 @@ class AnimeRepository {
   }
 }
 
-typedef MoviesRepository = AnimeRepository;
+/// Backwards-compatible name retained for older local callers.
+typedef AnimeRepository = MoviesRepository;

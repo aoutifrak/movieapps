@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:goojara/core/config/remote_app_config_provider.dart';
+import 'package:goojara/core/models/remote_app_config.dart';
 import 'package:goojara/features/ads/data/ads_config.dart';
 import 'package:goojara/features/ads/providers/ads_providers.dart';
 import 'package:goojara/features/ads/services/ad_service.dart';
 import 'package:goojara/features/startup/screens/splash_screen.dart';
 
 void main() {
-  testWidgets('startup uses the non-blocking local runtime config', (
+  testWidgets('startup waits for resolved config before navigating', (
     tester,
   ) async {
     final router = GoRouter(
@@ -24,6 +26,19 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          remoteAppConfigProvider.overrideWith(
+            (ref) async => RemoteAppConfig(
+              ads: AdsConfig.disabled(),
+              moviesEnabled: true,
+              seriesEnabled: true,
+              tmdbApiKey: 'test-key',
+              tmdbBaseUrl: 'https://api.themoviedb.org/3',
+              tmdbDirectModeEnabled: true,
+              watchMoviesEnabled: false,
+              watchSeriesEnabled: false,
+              watchBaseUrl: '',
+            ),
+          ),
           adServiceProvider.overrideWith(
             (ref) async => AdService(config: AdsConfig.disabled()),
           ),

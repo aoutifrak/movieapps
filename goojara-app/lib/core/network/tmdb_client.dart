@@ -19,6 +19,7 @@ class TmdbClient {
   final Future<RemoteAppConfig> _config;
   final ConfigCacheService _cache;
   final Dio _dio;
+
   TmdbClient(this._config, this._cache, {Dio? dio})
     : _dio =
           dio ??
@@ -36,7 +37,7 @@ class TmdbClient {
     int page = 1,
     int? genreId,
   }) {
-    if (genreId != null)
+    if (genreId != null) {
       return _request(
         'discover/movie',
         query: {
@@ -45,6 +46,7 @@ class TmdbClient {
           'page': page,
         },
       );
+    }
     final path = switch (category) {
       'trending' => 'trending/movie/week',
       'popular' => 'movie/popular',
@@ -61,7 +63,7 @@ class TmdbClient {
     int page = 1,
     int? genreId,
   }) {
-    if (genreId != null)
+    if (genreId != null) {
       return _request(
         'discover/tv',
         query: {
@@ -70,6 +72,7 @@ class TmdbClient {
           'page': page,
         },
       );
+    }
     final path = switch (category) {
       'trending' => 'trending/tv/week',
       'popular' => 'tv/popular',
@@ -125,16 +128,18 @@ class TmdbClient {
     if (!config.tmdbDirectModeEnabled || config.tmdbApiKey.isEmpty) {
       throw StateError('TMDB API key is missing; request blocked');
     }
+
     final params = <String, dynamic>{
+      ...query,
       'api_key': config.tmdbApiKey,
       'language': 'en-US',
-      ...query,
     };
     final cacheParams = Map<String, dynamic>.from(query);
     final key =
         '${path.replaceAll('/', '_')}_${Uri(queryParameters: cacheParams.map((key, value) => MapEntry(key, '$value'))).query}';
     final cached = _cache.getCachedApiResponse(key, maxAge: _cacheAge);
     if (cached != null) return cached;
+
     try {
       final base =
           config.tmdbBaseUrl.endsWith('/')
@@ -144,8 +149,9 @@ class TmdbClient {
         '$base$path',
         queryParameters: params,
       );
-      if (response.data is! Map)
+      if (response.data is! Map) {
         throw const FormatException('TMDB response must be an object');
+      }
       final value = Map<String, dynamic>.from(response.data as Map);
       await _cache.cacheApiResponse(key, value);
       return value;
@@ -161,6 +167,10 @@ class TmdbClient {
     if (uri == null ||
         uri.scheme != 'https' ||
         uri.host != _tmdbHost ||
+        uri.hasPort ||
+        uri.userInfo.isNotEmpty ||
+        uri.query.isNotEmpty ||
+        uri.fragment.isNotEmpty ||
         (uri.path != '/3' && uri.path != '/3/')) {
       throw const FormatException(
         'TMDB base URL must be HTTPS https://api.themoviedb.org/3',
@@ -174,6 +184,7 @@ class TmdbClient {
     'now_playing' => 'popularity.desc',
     _ => 'popularity.desc',
   };
+
   static String _tvSort(String category) => switch (category) {
     'top_rated' => 'vote_average.desc',
     'airing_today' => 'first_air_date.desc',

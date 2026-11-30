@@ -6,7 +6,7 @@ void main() {
     'movie repository does not request external APIs without a catalog client',
     () async {
       final repository = MoviesRepository();
-      expect(await repository.getAnimeByCategory('popular'), {
+      expect(await repository.getMoviesByCategory('popular'), {
         'results': <dynamic>[],
         'total_pages': 0,
       });

@@ -44,10 +44,13 @@ class RemoteAppConfig {
     final apps = _map(document['apps']);
     final defaults = _map(document['defaults']);
     final selected = _map(apps[slug]);
-    if (selected.isEmpty)
+    if (selected.isEmpty) {
       throw FormatException('Runtime config is missing app entry: $slug');
-    if (selected['package'] != packageName)
+    }
+    if (selected['package'] != packageName) {
       throw FormatException('Runtime config package mismatch for $slug');
+    }
+
     const requiredAds = <String>{
       'ads_enabled',
       'primary_network',
@@ -63,41 +66,52 @@ class RemoteAppConfig {
         'Runtime config app entry is missing complete ads block: $slug',
       );
     }
+
     final tmdb = _map(document['tmdb']);
-    if (tmdb['api_base_url'] != 'https://api.themoviedb.org/3' ||
-        tmdb['direct_mode_enabled'] != true) {
+    final tmdbBaseUrl = _string(tmdb['api_base_url']);
+    final directMode = tmdb['direct_mode_enabled'];
+    final tmdbApiKey = _string(tmdb['api_key']);
+    if (tmdbBaseUrl != 'https://api.themoviedb.org/3' ||
+        directMode is! bool ||
+        !directMode ||
+        tmdbApiKey.isEmpty) {
       throw const FormatException(
-        'Runtime config has an invalid direct TMDB contract',
+        'Runtime config has an invalid TMDB contract',
       );
     }
-    final features = _map(
-      selected['features'] is Map ? selected['features'] : defaults['features'],
-    );
-    final watch = _map(
-      selected['watch'] is Map ? selected['watch'] : defaults['watch'],
-    );
+
+    final defaultFeatures = _map(defaults['features']);
+    final selectedFeatures = _map(selected['features']);
+    final features = {...defaultFeatures, ...selectedFeatures};
+    final defaultWatch = _map(defaults['watch']);
+    final selectedWatch = _map(selected['watch']);
+    final watch = {...defaultWatch, ...selectedWatch};
+    if (features['movies_enabled'] is! bool ||
+        features['series_enabled'] is! bool ||
+        watch['movies_enabled'] is! bool ||
+        watch['series_enabled'] is! bool ||
+        watch['base_url'] is! String) {
+      throw const FormatException(
+        'Runtime config is missing valid feature or watch defaults',
+      );
+    }
+
     return RemoteAppConfig(
+      // Ads are deliberately read from the selected app only. The defaults
+      // block must never provide IDs or switches for another application.
       ads: AdsConfig.fromJson(selected),
-      moviesEnabled:
-          features['movies_enabled'] is bool
-              ? features['movies_enabled'] as bool
-              : false,
-      seriesEnabled:
-          features['series_enabled'] is bool
-              ? features['series_enabled'] as bool
-              : false,
-      tmdbApiKey:
-          tmdb['api_key'] is String ? (tmdb['api_key'] as String).trim() : '',
-      tmdbBaseUrl: tmdb['api_base_url'] as String,
-      tmdbDirectModeEnabled: true,
+      moviesEnabled: features['movies_enabled'] == true,
+      seriesEnabled: features['series_enabled'] == true,
+      tmdbApiKey: tmdbApiKey,
+      tmdbBaseUrl: tmdbBaseUrl,
+      tmdbDirectModeEnabled: directMode,
       watchMoviesEnabled: watch['movies_enabled'] == true,
       watchSeriesEnabled: watch['series_enabled'] == true,
-      watchBaseUrl:
-          watch['base_url'] is String
-              ? (watch['base_url'] as String).trim()
-              : '',
+      watchBaseUrl: _string(watch['base_url']),
     );
   }
+
+  static String _string(dynamic value) => value is String ? value.trim() : '';
 
   static Map<String, dynamic> _map(dynamic value) =>
       value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};

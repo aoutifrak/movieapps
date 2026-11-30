@@ -50,6 +50,7 @@ void main() {
       packageName: 'com.goojara.moviesseries',
     );
     expect(config.ads.adsEnabled, isFalse);
+    expect(config.ads.admobAndroidAppId, isNull);
     expect(config.tmdbBaseUrl, 'https://api.themoviedb.org/3');
     expect(config.tmdbApiKey, 'public-key');
   });
@@ -63,9 +64,15 @@ void main() {
       throwsFormatException,
     );
   });
-  test('feature and watch flags are authoritative', () {
+  test('defaults and per-app feature/watch overrides are merged', () {
     final config = RemoteAppConfig.fromDocument(
       _document(
+        app: _app(
+          overrides: {
+            'features': {'movies_enabled': true},
+            'watch': {'series_enabled': true},
+          },
+        ),
         features: {'movies_enabled': false, 'series_enabled': true},
         watch: {
           'movies_enabled': true,
@@ -76,10 +83,10 @@ void main() {
       slug: 'goojara',
       packageName: 'com.goojara.moviesseries',
     );
-    expect(config.moviesEnabled, isFalse);
+    expect(config.moviesEnabled, isTrue);
     expect(config.seriesEnabled, isTrue);
     expect(config.watchMoviesEnabled, isTrue);
-    expect(config.watchSeriesEnabled, isFalse);
+    expect(config.watchSeriesEnabled, isTrue);
     expect(config.watchBaseUrl, 'https://watch.example');
   });
   test('invalid TMDB host is rejected', () {
