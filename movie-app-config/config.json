@@ -7,8 +7,8 @@
       "series_enabled": true
     },
     "watch": {
-      "movies_enabled": true,
-      "series_enabled": true,
+      "movies_enabled": false,
+      "series_enabled": false,
       "base_url": "https://vidsrc.sh/embed"
     },
     "ads_enabled": false,
