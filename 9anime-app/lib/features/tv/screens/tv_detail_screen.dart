@@ -234,7 +234,7 @@ class _TVDetailScreenState extends ConsumerState<TVDetailScreen> {
                                 ? Padding(
                                   padding: const EdgeInsets.only(bottom: 24),
                                   child: ContentRow(
-                                    title: 'Recommendations',
+                                    title: 'Anime Recommendations',
                                     cards:
                                         recs
                                             .map((s) => ContentCard.tvShow(s))

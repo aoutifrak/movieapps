@@ -43,8 +43,12 @@ class ConfigCacheService {
     if (_isStale('tmdb_${key}_fetched_at', maxAge)) return null;
     final value = _prefs.getString('tmdb_$key');
     if (value == null) return null;
-    final decoded = jsonDecode(value);
-    return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    try {
+      final decoded = jsonDecode(value);
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   Map<String, dynamic>? getCachedRuntimeConfig({Duration? maxAge}) =>
@@ -69,8 +73,12 @@ class ConfigCacheService {
 
   Map<String, dynamic>? _decode(String? value) {
     if (value == null) return null;
-    final decoded = jsonDecode(value);
-    return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    try {
+      final decoded = jsonDecode(value);
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   bool _isStale(String fetchedAtKey, Duration? maxAge) {

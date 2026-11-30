@@ -103,7 +103,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Curated movie and TV picks without the endless carousel noise.',
+              'Curated anime movie and series picks without the endless carousel noise.',
               style: textTheme.bodyMedium?.copyWith(
                 color: AppColors.textSecondary,
                 fontSize: 14,
@@ -170,7 +170,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 .when(
                   data:
                       (movies) => ContentRow(
-                        title: 'Popular Anime',
+                        title: 'Anime Movies · Popular',
                         cards: movies.map((m) => ContentCard.movie(m)).toList(),
                       ),
                   loading: () => const ContentRowSkeleton(),
@@ -187,7 +187,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 .when(
                   data:
                       (movies) => ContentRow(
-                        title: 'Top Rated Anime',
+                        title: 'Anime Movies · Top Rated',
                         cards: movies.map((m) => ContentCard.movie(m)).toList(),
                       ),
                   loading: () => const ContentRowSkeleton(),
@@ -218,7 +218,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 .when(
                   data:
                       (movies) => ContentRow(
-                        title: 'Upcoming Anime',
+                        title: 'Anime Movies · Upcoming',
                         cards: movies.map((m) => ContentCard.movie(m)).toList(),
                       ),
                   loading: () => const ContentRowSkeleton(),
@@ -235,7 +235,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 .when(
                   data:
                       (movies) => ContentRow(
-                        title: 'Latest Anime',
+                        title: 'Anime Movies · Latest',
                         cards: movies.map((m) => ContentCard.movie(m)).toList(),
                       ),
                   loading: () => const ContentRowSkeleton(),
@@ -336,7 +336,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        item.type == 'movie' ? 'Movie' : 'TV Show',
+                        item.type == 'movie' ? 'Anime Movie' : 'Anime Series',
                         style: textTheme.labelLarge?.copyWith(
                           color: AppColors.textSecondary,
                           fontSize: 11,

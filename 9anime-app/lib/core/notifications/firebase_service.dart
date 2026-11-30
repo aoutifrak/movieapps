@@ -137,7 +137,7 @@ class FirebaseNotificationService {
     const recommendationsChannel = AndroidNotificationChannel(
       'recommendations',
       'Content Recommendations',
-      description: 'Personalized movie and TV show recommendations',
+      description: 'Personalized anime movie and series recommendations',
       importance: Importance.defaultImportance,
       playSound: true,
     );

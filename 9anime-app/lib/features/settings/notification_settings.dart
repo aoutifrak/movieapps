@@ -109,7 +109,7 @@ class NotificationSettings extends ConsumerWidget {
       case 'updates':
         return 'App Updates';
       case 'recommendations':
-        return 'Content Recommendations';
+        return 'Anime Recommendations';
       default:
         return category;
     }

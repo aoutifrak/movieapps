@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nineanime/core/config/config_cache_provider.dart';
 import 'package:nineanime/core/config/remote_app_config_provider.dart';
 import 'package:nineanime/core/models/remote_app_config.dart';
+import 'package:nineanime/core/policy/anime_content_policy.dart';
 import 'package:nineanime/core/services/config_cache_service.dart';
 
 const _cacheAge = Duration(hours: 24);
@@ -35,54 +36,42 @@ class TmdbClient {
     String category, {
     int page = 1,
     int? genreId,
-  }) {
-    if (genreId != null)
-      return _request(
-        'discover/movie',
-        query: {
-          'with_genres': genreId,
-          'sort_by': _movieSort(category),
-          'page': page,
-        },
-      );
-    final path = switch (category) {
-      'trending' => 'trending/movie/week',
-      'popular' => 'movie/popular',
-      'top_rated' => 'movie/top_rated',
-      'upcoming' => 'movie/upcoming',
-      'now_playing' => 'movie/now_playing',
-      _ => 'movie/popular',
-    };
-    return _request(path, query: {'page': page});
-  }
+  }) => _request(
+    'discover/movie',
+    query: AnimeContentPolicy.categoryQuery(
+      mediaType: 'movie',
+      category: category,
+      page: page,
+      genreId: genreId,
+    ),
+  );
 
   Future<Map<String, dynamic>> tvCategory(
     String category, {
     int page = 1,
     int? genreId,
-  }) {
-    if (genreId != null)
-      return _request(
-        'discover/tv',
-        query: {
-          'with_genres': genreId,
-          'sort_by': _tvSort(category),
-          'page': page,
-        },
-      );
-    final path = switch (category) {
-      'trending' => 'trending/tv/week',
-      'popular' => 'tv/popular',
-      'top_rated' => 'tv/top_rated',
-      'airing_today' => 'tv/airing_today',
-      'on_the_air' => 'tv/on_the_air',
-      _ => 'tv/popular',
-    };
-    return _request(path, query: {'page': page});
+  }) => _request(
+    'discover/tv',
+    query: AnimeContentPolicy.categoryQuery(
+      mediaType: 'tv',
+      category: category,
+      page: page,
+      genreId: genreId,
+    ),
+  );
+
+  Future<Map<String, dynamic>> movieDetail(int id) async {
+    final detail = await _request('movie/$id');
+    AnimeContentPolicy.requireAnimeDetail(detail, mediaType: 'movie');
+    return detail;
   }
 
-  Future<Map<String, dynamic>> movieDetail(int id) => _request('movie/$id');
-  Future<Map<String, dynamic>> tvDetail(int id) => _request('tv/$id');
+  Future<Map<String, dynamic>> tvDetail(int id) async {
+    final detail = await _request('tv/$id');
+    AnimeContentPolicy.requireAnimeDetail(detail, mediaType: 'tv');
+    return detail;
+  }
+
   Future<Map<String, dynamic>> movieCredits(int id) =>
       _request('movie/$id/credits');
   Future<Map<String, dynamic>> tvCredits(int id) => _request('tv/$id/credits');
@@ -144,8 +133,9 @@ class TmdbClient {
         '$base$path',
         queryParameters: params,
       );
-      if (response.data is! Map)
+      if (response.data is! Map) {
         throw const FormatException('TMDB response must be an object');
+      }
       final value = Map<String, dynamic>.from(response.data as Map);
       await _cache.cacheApiResponse(key, value);
       return value;
@@ -161,23 +151,14 @@ class TmdbClient {
     if (uri == null ||
         uri.scheme != 'https' ||
         uri.host != _tmdbHost ||
+        uri.hasPort ||
+        uri.userInfo.isNotEmpty ||
+        uri.query.isNotEmpty ||
+        uri.fragment.isNotEmpty ||
         (uri.path != '/3' && uri.path != '/3/')) {
       throw const FormatException(
         'TMDB base URL must be HTTPS https://api.themoviedb.org/3',
       );
     }
   }
-
-  static String _movieSort(String category) => switch (category) {
-    'top_rated' => 'vote_average.desc',
-    'upcoming' => 'primary_release_date.asc',
-    'now_playing' => 'popularity.desc',
-    _ => 'popularity.desc',
-  };
-  static String _tvSort(String category) => switch (category) {
-    'top_rated' => 'vote_average.desc',
-    'airing_today' => 'first_air_date.desc',
-    'on_the_air' => 'first_air_date.desc',
-    _ => 'popularity.desc',
-  };
 }

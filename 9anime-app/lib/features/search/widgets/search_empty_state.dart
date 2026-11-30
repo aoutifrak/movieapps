@@ -22,7 +22,8 @@ class SearchEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              message ?? 'Search for movies, TV shows, and people',
+              message ??
+                  'Search for anime titles or use People for cast and creators',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(

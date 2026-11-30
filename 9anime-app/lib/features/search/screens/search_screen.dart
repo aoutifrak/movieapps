@@ -56,7 +56,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           controller: _controller,
           autofocus: false,
           decoration: InputDecoration(
-            hintText: 'Search movies, TV shows...',
+            hintText: 'Search anime movies, anime series...',
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon:
                 _controller.text.isNotEmpty

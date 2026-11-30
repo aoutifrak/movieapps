@@ -64,12 +64,12 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar> {
       NavDestination.movies => (
         Icons.local_movies_outlined,
         Icons.local_movies,
-        'Films',
+        'Anime Movies',
       ),
       NavDestination.series => (
         Icons.live_tv_outlined,
         Icons.live_tv_rounded,
-        'Series',
+        'Anime Series',
       ),
       NavDestination.find => (Icons.explore_outlined, Icons.explore, 'Find'),
       NavDestination.favorites => (

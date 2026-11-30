@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nineanime/core/config/firebase_runtime.dart';
 import 'package:nineanime/core/monitoring/monitoring_service.dart';
 import 'package:nineanime/core/notifications/background_handler.dart';
 import 'package:nineanime/core/notifications/firebase_service.dart';
@@ -17,10 +18,12 @@ import 'package:nineanime/core/theme/app_theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  try {
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  } catch (e) {
-    if (kDebugMode) debugPrint('[FCM] Background handler skipped: $e');
+  if (firebaseConfiguredForNineAnime) {
+    try {
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FCM] Background handler skipped: $e');
+    }
   }
 
   try {
@@ -61,7 +64,7 @@ class _DramacoolAppState extends ConsumerState<DramacoolApp> {
   @override
   void initState() {
     super.initState();
-    _initFcm();
+    if (firebaseConfiguredForNineAnime) _initFcm();
   }
 
   Future<void> _initFcm() async {
@@ -81,7 +84,7 @@ class _DramacoolAppState extends ConsumerState<DramacoolApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'HiAnime - Watch Anime TV',
+      title: 'HiAnime - Watch Anime',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
       builder: (context, child) {

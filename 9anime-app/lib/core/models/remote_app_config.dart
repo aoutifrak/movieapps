@@ -64,40 +64,39 @@ class RemoteAppConfig {
       );
     }
     final tmdb = _map(document['tmdb']);
-    if (tmdb['api_base_url'] != 'https://api.themoviedb.org/3' ||
-        tmdb['direct_mode_enabled'] != true) {
+    final tmdbBaseUrl = _string(tmdb['api_base_url']);
+    final tmdbDirectModeEnabled =
+        tmdb['direct_mode_enabled'] is bool
+            ? tmdb['direct_mode_enabled'] as bool
+            : false;
+    if (tmdbBaseUrl != 'https://api.themoviedb.org/3' ||
+        tmdb['direct_mode_enabled'] is! bool) {
       throw const FormatException(
         'Runtime config has an invalid direct TMDB contract',
       );
     }
-    final features = _map(
-      selected['features'] is Map ? selected['features'] : defaults['features'],
-    );
-    final watch = _map(
-      selected['watch'] is Map ? selected['watch'] : defaults['watch'],
-    );
+    final defaultFeatures = _map(defaults['features']);
+    final selectedFeatures = _map(selected['features']);
+    final features = {...defaultFeatures, ...selectedFeatures};
+    final defaultWatch = _map(defaults['watch']);
+    final selectedWatch = _map(selected['watch']);
+    final watch = {...defaultWatch, ...selectedWatch};
     return RemoteAppConfig(
+      // Ads are deliberately read from the selected app only. The defaults
+      // block must never provide IDs or switches for another application.
       ads: AdsConfig.fromJson(selected),
-      moviesEnabled:
-          features['movies_enabled'] is bool
-              ? features['movies_enabled'] as bool
-              : false,
-      seriesEnabled:
-          features['series_enabled'] is bool
-              ? features['series_enabled'] as bool
-              : false,
-      tmdbApiKey:
-          tmdb['api_key'] is String ? (tmdb['api_key'] as String).trim() : '',
-      tmdbBaseUrl: tmdb['api_base_url'] as String,
-      tmdbDirectModeEnabled: true,
+      moviesEnabled: features['movies_enabled'] == true,
+      seriesEnabled: features['series_enabled'] == true,
+      tmdbApiKey: _string(tmdb['api_key']),
+      tmdbBaseUrl: tmdbBaseUrl,
+      tmdbDirectModeEnabled: tmdbDirectModeEnabled,
       watchMoviesEnabled: watch['movies_enabled'] == true,
       watchSeriesEnabled: watch['series_enabled'] == true,
-      watchBaseUrl:
-          watch['base_url'] is String
-              ? (watch['base_url'] as String).trim()
-              : '',
+      watchBaseUrl: _string(watch['base_url']),
     );
   }
+
+  static String _string(dynamic value) => value is String ? value.trim() : '';
 
   static Map<String, dynamic> _map(dynamic value) =>
       value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};

@@ -41,7 +41,7 @@ class _TVCategoryScreenState extends ConsumerState<TVCategoryScreen> {
   @override
   Widget build(BuildContext context) {
     if (!ref.watch(seriesEnabledProvider)) {
-      return const FeatureDisabledScreen(feature: 'Series');
+      return const FeatureDisabledScreen(feature: 'Anime Series');
     }
     final state = _notifier.currentState;
     final genreAsync = ref.watch(tvGenresProvider);
@@ -97,13 +97,13 @@ class _TVCategoryScreenState extends ConsumerState<TVCategoryScreen> {
   String _titleForCategory(String category) {
     switch (category) {
       case 'popular':
-        return 'Popular TV';
+        return 'Anime Series · Popular';
       case 'top-rated':
-        return 'Top Rated Anime TV';
+        return 'Anime Series · Top Rated';
       case 'airing-today':
-        return 'Airing Today';
+        return 'Anime Series · Airing Today';
       case 'on-the-air':
-        return 'On The Air';
+        return 'Anime Series · On The Air';
       default:
         return category;
     }

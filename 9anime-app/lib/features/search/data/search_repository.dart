@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nineanime/core/config/remote_app_config_provider.dart';
 import 'package:nineanime/core/models/remote_app_config.dart';
 import 'package:nineanime/core/network/tmdb_client.dart';
+import 'package:nineanime/core/policy/anime_content_policy.dart';
 
 final searchRepositoryProvider = Provider<SearchRepository>(
   (ref) => SearchRepository(
@@ -27,16 +28,13 @@ class SearchRepository {
     final values = response['results'];
     if (values is! List) return _empty();
     final filtered =
-        values
-            .whereType<Map>()
+        AnimeContentPolicy.filterAnimeMaps(values)
             .where(
               (item) =>
-                  item['media_type'] == 'person' ||
                   item['media_type'] == 'movie' &&
                       (config?.moviesEnabled ?? true) ||
                   item['media_type'] == 'tv' && (config?.seriesEnabled ?? true),
             )
-            .map(Map<String, dynamic>.from)
             .toList();
     return {...response, 'results': filtered};
   }
@@ -49,7 +47,8 @@ class SearchRepository {
         config != null && !config.moviesEnabled ||
         query.trim().isEmpty)
       return _empty();
-    return _tmdb!.searchMovies(query.trim(), page: page);
+    final response = await _tmdb!.searchMovies(query.trim(), page: page);
+    return AnimeContentPolicy.filterAnimeResponse(response);
   }
 
   Future<Map<String, dynamic>> searchTV(String query, {int page = 1}) async {
@@ -58,7 +57,8 @@ class SearchRepository {
         config != null && !config.seriesEnabled ||
         query.trim().isEmpty)
       return _empty();
-    return _tmdb!.searchTv(query.trim(), page: page);
+    final response = await _tmdb!.searchTv(query.trim(), page: page);
+    return AnimeContentPolicy.filterAnimeResponse(response);
   }
 
   Future<Map<String, dynamic>> searchPeople(

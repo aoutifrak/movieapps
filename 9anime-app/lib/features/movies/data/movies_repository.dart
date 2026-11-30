@@ -6,6 +6,7 @@ import 'package:nineanime/core/models/movie.dart';
 import 'package:nineanime/core/models/movie_detail.dart';
 import 'package:nineanime/core/models/remote_app_config.dart';
 import 'package:nineanime/core/network/tmdb_client.dart';
+import 'package:nineanime/core/policy/anime_content_policy.dart';
 
 final moviesRepositoryProvider = Provider<AnimeRepository>(
   (ref) => AnimeRepository(
@@ -30,9 +31,15 @@ class AnimeRepository {
     int page = 1,
     int? genreId,
   }) async {
-    if (_tmdb == null || !(await _enabled()))
+    if (_tmdb == null || !(await _enabled())) {
       return {'results': <dynamic>[], 'total_pages': 0};
-    return _tmdb!.movieCategory(category, page: page, genreId: genreId);
+    }
+    final response = await _tmdb!.movieCategory(
+      category,
+      page: page,
+      genreId: genreId,
+    );
+    return AnimeContentPolicy.filterAnimeResponse(response);
   }
 
   Future<MovieDetail> getMovieDetail(int id) async {
@@ -63,12 +70,9 @@ class AnimeRepository {
   Future<List<Movie>> getMovieRecommendations(int id) async {
     if (_tmdb == null || !(await _enabled())) return const [];
     final values = (await _tmdb!.movieRecommendations(id))['results'];
-    return values is List
-        ? values
-            .whereType<Map>()
-            .map((item) => Movie.fromJson(Map<String, dynamic>.from(item)))
-            .toList()
-        : const [];
+    return AnimeContentPolicy.filterAnimeMaps(
+      values,
+    ).map(Movie.fromJson).toList();
   }
 
   Future<List<Genre>> getMovieGenres() async {

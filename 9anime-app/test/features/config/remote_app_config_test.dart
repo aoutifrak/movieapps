@@ -50,6 +50,7 @@ void main() {
       packageName: 'com.nineanime.animeonlinewatch',
     );
     expect(config.ads.adsEnabled, isFalse);
+    expect(config.ads.admobAndroidAppId, isNull);
     expect(config.tmdbBaseUrl, 'https://api.themoviedb.org/3');
     expect(config.tmdbApiKey, 'public-key');
   });
@@ -63,6 +64,23 @@ void main() {
       throwsFormatException,
     );
   });
+  test('defaults features and watch settings are consumed per field', () {
+    final document = _document();
+    final app = document['apps']!['9anime'] as Map<String, dynamic>;
+    app['features'] = {'movies_enabled': false};
+    app['watch'] = {'base_url': ''};
+    final config = RemoteAppConfig.fromDocument(
+      document,
+      slug: '9anime',
+      packageName: 'com.nineanime.animeonlinewatch',
+    );
+    expect(config.moviesEnabled, isFalse);
+    expect(config.seriesEnabled, isTrue);
+    expect(config.watchMoviesEnabled, isFalse);
+    expect(config.watchSeriesEnabled, isFalse);
+    expect(config.watchBaseUrl, isEmpty);
+  });
+
   test('feature and watch flags are authoritative', () {
     final config = RemoteAppConfig.fromDocument(
       _document(
@@ -82,6 +100,36 @@ void main() {
     expect(config.watchSeriesEnabled, isFalse);
     expect(config.watchBaseUrl, 'https://watch.example');
   });
+  test('direct mode is parsed and disables direct requests when false', () {
+    final document = _document();
+    (document['tmdb'] as Map<String, dynamic>)['direct_mode_enabled'] = false;
+    final config = RemoteAppConfig.fromDocument(
+      document,
+      slug: '9anime',
+      packageName: 'com.nineanime.animeonlinewatch',
+    );
+    expect(config.tmdbDirectModeEnabled, isFalse);
+  });
+
+  test('package and slug identity are strict', () {
+    expect(
+      () => RemoteAppConfig.fromDocument(
+        _document(),
+        slug: 'hianime',
+        packageName: 'com.nineanime.animeonlinewatch',
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => RemoteAppConfig.fromDocument(
+        _document(),
+        slug: '9anime',
+        packageName: 'com.other.app',
+      ),
+      throwsFormatException,
+    );
+  });
+
   test('invalid TMDB host is rejected', () {
     final broken = _document();
     (broken['tmdb'] as Map<String, dynamic>)['api_base_url'] =

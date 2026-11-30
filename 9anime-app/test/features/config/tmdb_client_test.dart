@@ -13,13 +13,14 @@ RemoteAppConfig _config({
   String base = 'https://api.themoviedb.org/3',
   bool movies = true,
   bool series = true,
+  bool directMode = true,
 }) => RemoteAppConfig(
   ads: AdsConfig.disabled(),
   moviesEnabled: movies,
   seriesEnabled: series,
   tmdbApiKey: key,
   tmdbBaseUrl: base,
-  tmdbDirectModeEnabled: true,
+  tmdbDirectModeEnabled: directMode,
   watchMoviesEnabled: false,
   watchSeriesEnabled: false,
   watchBaseUrl: '',
@@ -55,6 +56,17 @@ void main() {
       'total_pages': 0,
     });
   });
+  test('disabled direct mode fails closed before Dio request', () async {
+    SharedPreferences.setMockInitialValues({});
+    final dio = Dio()..httpClientAdapter = _FailingAdapter();
+    final client = TmdbClient(
+      Future.value(_config(directMode: false)),
+      ConfigCacheService(await SharedPreferences.getInstance()),
+      dio: dio,
+    );
+    expect(() => client.movieCategory('popular'), throwsA(isA<StateError>()));
+  });
+
   test('missing key fails closed before Dio request', () async {
     SharedPreferences.setMockInitialValues({});
     final dio = Dio()..httpClientAdapter = _FailingAdapter();
@@ -65,6 +77,57 @@ void main() {
     );
     expect(() => client.movieCategory('popular'), throwsA(isA<StateError>()));
   });
+
+  test(
+    'injects the configured API key into a validated TMDB request',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final requests = <RequestOptions>[];
+      final dio = Dio()..httpClientAdapter = _CapturingAdapter(requests);
+      final client = TmdbClient(
+        Future.value(_config()),
+        ConfigCacheService(await SharedPreferences.getInstance()),
+        dio: dio,
+      );
+
+      final response = await client.movieCategory('popular');
+
+      expect(response['results'], isEmpty);
+      expect(requests.single.uri.host, 'api.themoviedb.org');
+      expect(requests.single.uri.path, '/3/discover/movie');
+      expect(requests.single.queryParameters['api_key'], 'public-key');
+      expect(requests.single.queryParameters['with_genres'], '16');
+      expect(
+        requests.single.uri.queryParameters['with_original_language'],
+        'ja',
+      );
+    },
+  );
+}
+
+class _CapturingAdapter implements HttpClientAdapter {
+  final List<RequestOptions> requests;
+
+  _CapturingAdapter(this.requests);
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    return ResponseBody.fromString(
+      '{"results":[]}',
+      200,
+      headers: {
+        'content-type': ['application/json'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }
 
 class _FailingAdapter implements HttpClientAdapter {

@@ -16,7 +16,7 @@ class AboutScreen extends StatelessWidget {
             children: [
               const SizedBox(height: 16),
               Text(
-                'HiAnime - Watch Anime TV',
+                'HiAnime - Watch Anime',
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),

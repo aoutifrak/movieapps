@@ -19,8 +19,8 @@ class SearchFilterTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       (SearchFilter.all, 'All'),
-      if (moviesEnabled) (SearchFilter.movies, 'Movies'),
-      if (seriesEnabled) (SearchFilter.tv, 'Series'),
+      if (moviesEnabled) (SearchFilter.movies, 'Anime Movies'),
+      if (seriesEnabled) (SearchFilter.tv, 'Anime Series'),
       (SearchFilter.people, 'People'),
     ];
 

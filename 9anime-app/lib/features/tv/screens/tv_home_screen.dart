@@ -41,7 +41,7 @@ class _TvHomeScreenState extends ConsumerState<TvHomeScreen> {
   @override
   Widget build(BuildContext context) {
     if (!ref.watch(seriesEnabledProvider)) {
-      return const FeatureDisabledScreen(feature: 'Series');
+      return const FeatureDisabledScreen(feature: 'Anime Series');
     }
     return Scaffold(
       body: RefreshIndicator(
@@ -73,7 +73,7 @@ class _TvHomeScreenState extends ConsumerState<TvHomeScreen> {
                   .when(
                     data:
                         (shows) => ContentRow(
-                          title: 'Popular Anime Series',
+                          title: 'Anime Series · Popular',
                           cards:
                               shows.map((s) => ContentCard.tvShow(s)).toList(),
                         ),
@@ -103,7 +103,7 @@ class _TvHomeScreenState extends ConsumerState<TvHomeScreen> {
                   .when(
                     data:
                         (shows) => ContentRow(
-                          title: 'Top Rated Anime',
+                          title: 'Anime Series · Top Rated',
                           cards:
                               shows.map((s) => ContentCard.tvShow(s)).toList(),
                         ),
@@ -121,7 +121,7 @@ class _TvHomeScreenState extends ConsumerState<TvHomeScreen> {
                   .when(
                     data:
                         (shows) => ContentRow(
-                          title: 'Airing Today',
+                          title: 'Anime Series · Airing Today',
                           cards:
                               shows.map((s) => ContentCard.tvShow(s)).toList(),
                         ),
@@ -139,7 +139,7 @@ class _TvHomeScreenState extends ConsumerState<TvHomeScreen> {
                   .when(
                     data:
                         (shows) => ContentRow(
-                          title: 'On The Air',
+                          title: 'Anime Series · On The Air',
                           cards:
                               shows.map((s) => ContentCard.tvShow(s)).toList(),
                         ),

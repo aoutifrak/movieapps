@@ -1,6 +1,6 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:nineanime/core/config/remote_app_config_provider.dart';
 import 'package:nineanime/core/models/app_config.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'remote_config_provider.g.dart';
 

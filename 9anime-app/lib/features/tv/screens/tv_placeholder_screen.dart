@@ -14,22 +14,22 @@ class TvPlaceholderScreen extends StatelessWidget {
         children: [
           _CategoryTile(
             title: 'Popular',
-            subtitle: 'Popular Anime series',
+            subtitle: 'Popular anime series',
             onTap: () => context.push('/tvcat/popular'),
           ),
           _CategoryTile(
             title: 'Top Rated Anime',
-            subtitle: 'Highest rated TV shows of all time',
+            subtitle: 'Highest rated anime series',
             onTap: () => context.push('/tvcat/top-rated'),
           ),
           _CategoryTile(
             title: 'Airing Today',
-            subtitle: 'TV shows airing today',
+            subtitle: 'Anime series airing today',
             onTap: () => context.push('/tvcat/airing-today'),
           ),
           _CategoryTile(
             title: 'On The Air',
-            subtitle: 'TV shows currently on air',
+            subtitle: 'Anime series currently on air',
             onTap: () => context.push('/tvcat/on-the-air'),
           ),
         ],

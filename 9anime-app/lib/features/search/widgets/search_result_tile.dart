@@ -22,7 +22,7 @@ class SearchResultTile extends ConsumerWidget {
           imageUrl: ImageUrlBuilder.poster(posterPath, size: 'w92'),
           title: title,
           subtitle: _formatSubtitle(releaseDate, voteAverage),
-          badgeLabel: 'Movie',
+          badgeLabel: 'Anime Movie',
           badgeColor: Colors.blue,
           onTap: () async {
             try {
@@ -40,7 +40,7 @@ class SearchResultTile extends ConsumerWidget {
           imageUrl: ImageUrlBuilder.poster(posterPath, size: 'w92'),
           title: name,
           subtitle: _formatSubtitle(firstAirDate, voteAverage),
-          badgeLabel: 'TV Show',
+          badgeLabel: 'Anime Series',
           badgeColor: Colors.green,
           onTap: () async {
             try {

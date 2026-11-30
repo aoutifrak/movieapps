@@ -6,6 +6,7 @@ import 'package:nineanime/core/models/remote_app_config.dart';
 import 'package:nineanime/core/models/tv_show.dart';
 import 'package:nineanime/core/models/tv_show_detail.dart';
 import 'package:nineanime/core/network/tmdb_client.dart';
+import 'package:nineanime/core/policy/anime_content_policy.dart';
 
 final tvRepositoryProvider = Provider<TVRepository>(
   (ref) => TVRepository(
@@ -25,20 +26,23 @@ class TVRepository {
     int page = 1,
     int? genreId,
   }) async {
-    if (_tmdb == null || !(await _enabled()))
+    if (_tmdb == null || !(await _enabled())) {
       return {'results': <dynamic>[], 'total_pages': 0};
-    return _tmdb!.tvCategory(category, page: page, genreId: genreId);
+    }
+    final response = await _tmdb!.tvCategory(
+      category,
+      page: page,
+      genreId: genreId,
+    );
+    return AnimeContentPolicy.filterAnimeResponse(response);
   }
 
   Future<List<TVShow>> _category(String category) async {
     if (_tmdb == null || !(await _enabled())) return const [];
     final values = (await _tmdb!.tvCategory(category))['results'];
-    return values is List
-        ? values
-            .whereType<Map>()
-            .map((item) => TVShow.fromJson(Map<String, dynamic>.from(item)))
-            .toList()
-        : const [];
+    return AnimeContentPolicy.filterAnimeMaps(
+      values,
+    ).map(TVShow.fromJson).toList();
   }
 
   Future<List<TVShow>> getTrendingTV() => _category('trending');
@@ -74,12 +78,9 @@ class TVRepository {
   Future<List<TVShow>> getTVRecommendations(int id) async {
     if (_tmdb == null || !(await _enabled())) return const [];
     final values = (await _tmdb!.tvRecommendations(id))['results'];
-    return values is List
-        ? values
-            .whereType<Map>()
-            .map((item) => TVShow.fromJson(Map<String, dynamic>.from(item)))
-            .toList()
-        : const [];
+    return AnimeContentPolicy.filterAnimeMaps(
+      values,
+    ).map(TVShow.fromJson).toList();
   }
 
   Future<List<Genre>> getTVGenres() async {

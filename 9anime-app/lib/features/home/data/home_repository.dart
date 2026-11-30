@@ -3,6 +3,7 @@ import 'package:nineanime/core/config/remote_app_config_provider.dart';
 import 'package:nineanime/core/models/movie.dart';
 import 'package:nineanime/core/models/remote_app_config.dart';
 import 'package:nineanime/core/network/tmdb_client.dart';
+import 'package:nineanime/core/policy/anime_content_policy.dart';
 
 final homeRepositoryProvider = Provider<HomeRepository>(
   (ref) => HomeRepository(
@@ -20,12 +21,9 @@ class HomeRepository {
         _runtimeConfig != null && !(await _runtimeConfig!).moviesEnabled)
       return const [];
     final values = (await _tmdb!.movieCategory(category))['results'];
-    return values is List
-        ? values
-            .whereType<Map>()
-            .map((item) => Movie.fromJson(Map<String, dynamic>.from(item)))
-            .toList()
-        : const [];
+    return AnimeContentPolicy.filterAnimeMaps(
+      values,
+    ).map(Movie.fromJson).toList();
   }
 
   Future<List<Movie>> getTrendingMovies() => _category('trending');
