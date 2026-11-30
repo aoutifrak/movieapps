@@ -1,12 +1,7 @@
 {
   "schema_version": 2,
   "config_version": 3,
-  "catalog": {
-    "version": 1,
-    "movies_url": "https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/movies.v1.json",
-    "series_url": "https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/series.v1.json",
-    "genres_url": "https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/genres.v1.json"
-  },
+  "themoviedbapikey": "742eb1b87d03c171304892909726d48d" ,
   "defaults": {
     "features": { "movies_enabled": true, "series_enabled": true },
     "watch": { "movies_enabled": false, "series_enabled": false, "base_url": "" },
