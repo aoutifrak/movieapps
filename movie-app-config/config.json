@@ -9,7 +9,7 @@
     "watch": {
       "movies_enabled": false,
       "series_enabled": false,
-      "base_url": ""
+      "base_url": "https://vidsrc.sh/embed/movie/"
     },
     "ads_enabled": false,
     "primary_network": "admob",
