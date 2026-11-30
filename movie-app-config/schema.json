@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/schema.json",
-  "title": "GitHub-only movie app runtime configuration",
+  "title": "GitHub runtime configuration for direct TMDB movie apps",
   "type": "object",
-  "required": ["schema_version", "config_version", "catalog", "defaults", "apps"],
+  "required": ["schema_version", "config_version", "tmdb", "defaults", "apps"],
   "properties": {
     "schema_version": { "const": 2 },
     "config_version": { "type": "integer", "minimum": 1 },
-    "catalog": { "$ref": "#/$defs/catalog" },
+    "tmdb": { "$ref": "#/$defs/tmdb" },
     "defaults": { "$ref": "#/$defs/defaults" },
     "apps": {
       "type": "object",
@@ -30,18 +30,16 @@
   },
   "additionalProperties": false,
   "$defs": {
-    "catalog": {
+    "tmdb": {
       "type": "object",
-      "required": ["version", "movies_url", "series_url", "genres_url"],
+      "required": ["api_key", "api_base_url", "direct_mode_enabled"],
       "additionalProperties": false,
       "properties": {
-        "version": { "type": "integer", "minimum": 1 },
-        "movies_url": { "$ref": "#/$defs/rawCatalogUrl" },
-        "series_url": { "$ref": "#/$defs/rawCatalogUrl" },
-        "genres_url": { "$ref": "#/$defs/rawCatalogUrl" }
+        "api_key": { "type": "string", "minLength": 1 },
+        "api_base_url": { "const": "https://api.themoviedb.org/3" },
+        "direct_mode_enabled": { "const": true }
       }
     },
-    "rawCatalogUrl": { "type": "string", "pattern": "^https://raw\\.githubusercontent\\.com/aoutifrak/movieapps/main/movie-app-config/catalog/[^/]+\\.json$" },
     "defaults": {
       "type": "object",
       "required": ["features", "watch", "ads_enabled", "primary_network", "meta_mediation_enabled", "test_mode", "admob", "meta", "frequency", "fallback"],
@@ -103,7 +101,7 @@
     },
     "watch": {
       "type": "object", "required": ["movies_enabled", "series_enabled", "base_url"], "additionalProperties": false,
-      "properties": { "movies_enabled": { "type": "boolean" }, "series_enabled": { "type": "boolean" }, "base_url": { "type": "string", "maxLength": 0 } }
+      "properties": { "movies_enabled": { "type": "boolean" }, "series_enabled": { "type": "boolean" }, "base_url": { "type": "string" } }
     }
   }
 }

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Dependency-free validator for the public GitHub-only runtime config."""
+"""Dependency-free validator for the public GitHub config and direct TMDB contract."""
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -20,10 +19,10 @@ EXPECTED = {
     "animekai": "com.animekai.watchanime",
     "aniverse": "ytf.youcine_tv.free",
 }
-RAW_CATALOG = re.compile(r"^https://raw\.githubusercontent\.com/aoutifrak/movieapps/main/movie-app-config/catalog/[^/]+\.json$")
 AD_KEYS = {"ads_enabled", "primary_network", "meta_mediation_enabled", "test_mode", "admob", "meta", "frequency", "fallback"}
 ADMOB_KEYS = {"android_app_id", "banner_home", "banner_details", "interstitial_main", "native_list", "rewarded_optional"}
-PLACEMENT_KEYS = ("android_app_id", "banner_home", "banner_details", "interstitial_main", "native_list", "rewarded_optional")
+PLACEMENT_KEYS = tuple(ADMOB_KEYS)
+TMDB_BASE_URL = "https://api.themoviedb.org/3"
 
 
 def fail(message: str) -> None:
@@ -36,7 +35,7 @@ def require_map(value, label: str) -> dict:
     return value
 
 
-def validate_ads(slug: str, entry: dict) -> None:
+def validate_ads(slug: str, entry: dict) -> list[tuple[str, str]]:
     if set(AD_KEYS) - set(entry):
         fail(f"{slug} is missing ads fields: {sorted(AD_KEYS - set(entry))}")
     admob = require_map(entry["admob"], f"{slug}.admob")
@@ -62,6 +61,20 @@ def validate_ads(slug: str, entry: dict) -> None:
     return ids
 
 
+def validate_tmdb(config: dict) -> dict:
+    tmdb = require_map(config.get("tmdb"), "tmdb")
+    required = {"api_key", "api_base_url", "direct_mode_enabled"}
+    if set(tmdb) != required:
+        fail(f"tmdb must contain exactly {sorted(required)}")
+    if tmdb["api_base_url"] != TMDB_BASE_URL:
+        fail(f"tmdb.api_base_url must be {TMDB_BASE_URL}")
+    if tmdb["direct_mode_enabled"] is not True:
+        fail("tmdb.direct_mode_enabled must be true")
+    if not isinstance(tmdb["api_key"], str) or not tmdb["api_key"].strip():
+        fail("tmdb.api_key is missing; add the authorized public TMDB key before release")
+    return tmdb
+
+
 def main() -> None:
     try:
         config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -72,14 +85,9 @@ def main() -> None:
         fail("schema.json is not JSON Schema 2020-12")
     if config.get("schema_version") != 2 or not isinstance(config.get("config_version"), int):
         fail("schema_version/config_version are invalid")
+    tmdb = validate_tmdb(config)
     if set(config.get("apps", {})) != set(EXPECTED):
         fail("apps must contain exactly the 11 supported stable slugs")
-    catalog = require_map(config.get("catalog"), "catalog")
-    if catalog.get("version") != 1:
-        fail("catalog version must be 1")
-    for key in ("movies_url", "series_url", "genres_url"):
-        if not isinstance(catalog.get(key), str) or not RAW_CATALOG.fullmatch(catalog[key]):
-            fail(f"catalog.{key} must be a project raw GitHub catalog URL")
     defaults = require_map(config.get("defaults"), "defaults")
     if defaults.get("features") != {"movies_enabled": True, "series_enabled": True}:
         fail("safe defaults must keep movies and series enabled")
@@ -94,7 +102,11 @@ def main() -> None:
             if value in all_ids:
                 fail(f"duplicate non-empty ad ID {value!r}: {label} and {all_ids[value]}")
             all_ids[value] = label
-    print(f"OK: validated config v{config['config_version']} for {len(EXPECTED)} apps; catalog v{catalog['version']}; unique non-empty IDs={len(all_ids)}")
+    print(
+        f"OK: validated config v{config['config_version']} for {len(EXPECTED)} apps; "
+        f"direct TMDB={tmdb['direct_mode_enabled']}; api_key_present={bool(tmdb['api_key'].strip())}; "
+        f"unique non-empty IDs={len(all_ids)}"
+    )
 
 
 if __name__ == "__main__":

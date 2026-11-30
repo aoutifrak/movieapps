@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kisskh/core/models/remote_app_config.dart';
 
 Map<String, dynamic> _app({Map<String, dynamic>? overrides}) => {
-  'package': 'hianime',
+  'package': 'com.kisskh.asiandrama',
   'ads_enabled': false,
-  'primary_network': 'meta',
-  'meta_mediation_enabled': true,
+  'primary_network': 'admob',
+  'meta_mediation_enabled': false,
   'test_mode': false,
   'admob': {
     'android_app_id': '',
@@ -15,81 +15,82 @@ Map<String, dynamic> _app({Map<String, dynamic>? overrides}) => {
     'native_list': '',
     'rewarded_optional': '',
   },
-  'meta': {
-    'enabled': true,
-    'placement_id': 'app-specific',
-    'use_admob_mediation': true,
-  },
+  'meta': {'enabled': false, 'placement_id': '', 'use_admob_mediation': false},
   'frequency': {
     'interstitial_click_interval': 2,
-    'interstitial_min_seconds_between': 10,
-    'show_before_trailer': true,
+    'interstitial_min_seconds_between': 60,
+    'show_before_trailer': false,
   },
   'fallback': {'disable_ads_if_config_fails': true},
   ...?overrides,
 };
-
 Map<String, dynamic> _document({
   Map<String, dynamic>? app,
   Map<String, dynamic>? features,
+  Map<String, dynamic>? watch,
 }) => {
-  'catalog': {
-    'movies_url':
-        'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/movies.v1.json',
-    'series_url':
-        'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/series.v1.json',
-    'genres_url':
-        'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/genres.v1.json',
+  'tmdb': {
+    'api_key': 'public-key',
+    'api_base_url': 'https://api.themoviedb.org/3',
+    'direct_mode_enabled': true,
   },
   'defaults': {
     'features': features ?? {'movies_enabled': true, 'series_enabled': true},
+    'watch':
+        watch ??
+        {'movies_enabled': false, 'series_enabled': false, 'base_url': ''},
   },
-  'apps': {'hianime': app ?? _app()},
+  'apps': {'kisskh': app ?? _app()},
 };
-
 void main() {
-  test('selected app ads are isolated from defaults', () {
+  test('selected app ads are isolated and TMDB settings parse', () {
     final config = RemoteAppConfig.fromDocument(
       _document(),
-      slug: 'hianime',
-      packageName: 'hianime',
+      slug: 'kisskh',
+      packageName: 'com.kisskh.asiandrama',
     );
     expect(config.ads.adsEnabled, isFalse);
-    expect(config.ads.primaryNetwork, 'meta');
-    expect(config.ads.metaPlacementId, 'app-specific');
+    expect(config.tmdbBaseUrl, 'https://api.themoviedb.org/3');
+    expect(config.tmdbApiKey, 'public-key');
   });
-
   test('missing per-app ads block is rejected', () {
-    final broken = _document(app: {'package': 'hianime'});
     expect(
       () => RemoteAppConfig.fromDocument(
-        broken,
-        slug: 'hianime',
-        packageName: 'hianime',
+        _document(app: {'package': 'com.kisskh.asiandrama'}),
+        slug: 'kisskh',
+        packageName: 'com.kisskh.asiandrama',
       ),
       throwsFormatException,
     );
   });
-
-  test('feature flags are authoritative', () {
+  test('feature and watch flags are authoritative', () {
     final config = RemoteAppConfig.fromDocument(
-      _document(features: {'movies_enabled': false, 'series_enabled': true}),
-      slug: 'hianime',
-      packageName: 'hianime',
+      _document(
+        features: {'movies_enabled': false, 'series_enabled': true},
+        watch: {
+          'movies_enabled': true,
+          'series_enabled': false,
+          'base_url': 'https://watch.example',
+        },
+      ),
+      slug: 'kisskh',
+      packageName: 'com.kisskh.asiandrama',
     );
     expect(config.moviesEnabled, isFalse);
     expect(config.seriesEnabled, isTrue);
+    expect(config.watchMoviesEnabled, isTrue);
+    expect(config.watchSeriesEnabled, isFalse);
+    expect(config.watchBaseUrl, 'https://watch.example');
   });
-
-  test('non-GitHub catalog host is rejected', () {
+  test('invalid TMDB host is rejected', () {
     final broken = _document();
-    (broken['catalog'] as Map<String, dynamic>)['movies_url'] =
-        'https://example.com/movies.json';
+    (broken['tmdb'] as Map<String, dynamic>)['api_base_url'] =
+        'https://example.com/3';
     expect(
       () => RemoteAppConfig.fromDocument(
         broken,
-        slug: 'hianime',
-        packageName: 'hianime',
+        slug: 'kisskh',
+        packageName: 'com.kisskh.asiandrama',
       ),
       throwsFormatException,
     );

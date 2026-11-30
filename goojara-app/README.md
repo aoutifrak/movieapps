@@ -1,7 +1,6 @@
 # YouCine TV — Mobile App
 
-Flutter Android application for browsing project-owned movie and series catalog data,
-trailers, credits, recommendations, and genres from raw GitHub.
+Flutter Android application for browsing movie and series metadata, trailers, credits, recommendations, genres, and people from TMDB. Runtime feature, watch, ads, and TMDB settings are fetched only from the public project raw GitHub config document.
 
 ## Tech Stack
 

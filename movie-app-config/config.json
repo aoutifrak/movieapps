@@ -1,10 +1,16 @@
 {
   "schema_version": 2,
   "config_version": 3,
-  "themoviedbapikey": "742eb1b87d03c171304892909726d48d" ,
   "defaults": {
-    "features": { "movies_enabled": true, "series_enabled": true },
-    "watch": { "movies_enabled": false, "series_enabled": false, "base_url": "" },
+    "features": {
+      "movies_enabled": true,
+      "series_enabled": true
+    },
+    "watch": {
+      "movies_enabled": false,
+      "series_enabled": false,
+      "base_url": ""
+    },
     "ads_enabled": false,
     "primary_network": "admob",
     "meta_mediation_enabled": false,
@@ -17,21 +23,333 @@
       "native_list": "",
       "rewarded_optional": ""
     },
-    "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false },
-    "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false },
-    "fallback": { "disable_ads_if_config_fails": true }
+    "meta": {
+      "enabled": false,
+      "placement_id": "",
+      "use_admob_mediation": false
+    },
+    "frequency": {
+      "interstitial_click_interval": 2,
+      "interstitial_min_seconds_between": 60,
+      "show_before_trailer": false
+    },
+    "fallback": {
+      "disable_ads_if_config_fails": true
+    }
   },
   "apps": {
-    "hianime": { "package": "com.hianime.watchtvanime", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "9anime": { "package": "com.nineanime.animeonlinewatch", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "kisskh": { "package": "com.kisskh.asiandrama", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "aniwatch": { "package": "com.aniwatch.animestreaming", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "flixbaba": { "package": "com.flixbaba.moviestv", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "mangabuddy": { "package": "com.mangabuddy.readmanga", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "mangago": { "package": "com.mangago.mangareader", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "goojara": { "package": "com.goojara.moviesseries", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "hdhub4u": { "package": "com.hdhub4u.movieshd", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "animekai": { "package": "com.animekai.watchanime", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } },
-    "aniverse": { "package": "ytf.youcine_tv.free", "ads_enabled": false, "primary_network": "admob", "meta_mediation_enabled": false, "test_mode": false, "admob": { "android_app_id": "", "banner_home": "", "banner_details": "", "interstitial_main": "", "native_list": "", "rewarded_optional": "" }, "meta": { "enabled": false, "placement_id": "", "use_admob_mediation": false }, "frequency": { "interstitial_click_interval": 2, "interstitial_min_seconds_between": 60, "show_before_trailer": false }, "fallback": { "disable_ads_if_config_fails": true } }
+    "hianime": {
+      "package": "com.hianime.watchtvanime",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "9anime": {
+      "package": "com.nineanime.animeonlinewatch",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "kisskh": {
+      "package": "com.kisskh.asiandrama",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "aniwatch": {
+      "package": "com.aniwatch.animestreaming",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "flixbaba": {
+      "package": "com.flixbaba.moviestv",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "mangabuddy": {
+      "package": "com.mangabuddy.readmanga",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "mangago": {
+      "package": "com.mangago.mangareader",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "goojara": {
+      "package": "com.goojara.moviesseries",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "hdhub4u": {
+      "package": "com.hdhub4u.movieshd",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "animekai": {
+      "package": "com.animekai.watchanime",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    },
+    "aniverse": {
+      "package": "ytf.youcine_tv.free",
+      "ads_enabled": false,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "",
+        "banner_home": "",
+        "banner_details": "",
+        "interstitial_main": "",
+        "native_list": "",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 2,
+        "interstitial_min_seconds_between": 60,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
+    }
+  },
+  "tmdb": {
+    "api_key": "742eb1b87d03c171304892909726d48d",
+    "api_base_url": "https://api.themoviedb.org/3",
+    "direct_mode_enabled": true
   }
 }

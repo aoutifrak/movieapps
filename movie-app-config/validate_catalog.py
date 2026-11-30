@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -80,12 +79,7 @@ def main() -> None:
         values = genres.get("genres", {}).get(key)
         if not isinstance(values, list) or not values or any(not isinstance(v.get("id"), int) or not isinstance(v.get("name"), str) for v in values):
             fail(f"genres.{key} must contain {id,name} objects")
-    config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
-    catalog = config.get("catalog", {})
-    for key in ("movies_url", "series_url", "genres_url"):
-        if not re.fullmatch(r"https://raw\.githubusercontent\.com/aoutifrak/movieapps/main/movie-app-config/catalog/[^/]+\.json", catalog.get(key, "")):
-            fail(f"config.catalog.{key} must use the project raw GitHub catalog")
-    print(f"OK: catalog v1 validated ({len(movies)} movies, {len(series)} series, 4 genres per media type)")
+    print(f"OK: fixture catalog v1 validated ({len(movies)} movies, {len(series)} series, 4 genres per media type)")
 
 
 if __name__ == "__main__":

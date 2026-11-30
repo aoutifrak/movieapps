@@ -6,6 +6,8 @@ import 'package:nineanime/core/config/env.dart';
 import 'package:nineanime/core/models/remote_app_config.dart';
 
 const _configCacheAge = Duration(minutes: 5);
+const _rawConfigUrl =
+    'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/config.json';
 
 final _runtimeConfigHttpClientProvider = Provider<Dio>(
   (ref) => Dio(
@@ -26,6 +28,7 @@ final remoteAppConfigProvider = FutureProvider<RemoteAppConfig>((ref) async {
   final cache = ref.watch(configCacheServiceProvider);
   Map<String, dynamic>? document;
   try {
+    _validateConfigUrl(Env.adsConfigUrl);
     final response = await client.get<dynamic>(Env.adsConfigUrl);
     if (response.data is Map)
       document = Map<String, dynamic>.from(response.data as Map);
@@ -51,10 +54,22 @@ final remoteAppConfigProvider = FutureProvider<RemoteAppConfig>((ref) async {
 final moviesEnabledProvider = Provider<bool>(
   (ref) => ref
       .watch(remoteAppConfigProvider)
-      .maybeWhen(data: (config) => config.moviesEnabled, orElse: () => true),
+      .maybeWhen(data: (config) => config.moviesEnabled, orElse: () => false),
 );
 final seriesEnabledProvider = Provider<bool>(
   (ref) => ref
       .watch(remoteAppConfigProvider)
-      .maybeWhen(data: (config) => config.seriesEnabled, orElse: () => true),
+      .maybeWhen(data: (config) => config.seriesEnabled, orElse: () => false),
 );
+
+void _validateConfigUrl(String value) {
+  final uri = Uri.tryParse(value);
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      uri.host != 'raw.githubusercontent.com' ||
+      value != _rawConfigUrl) {
+    throw const FormatException(
+      'Runtime config must be fetched only from the project raw GitHub URL',
+    );
+  }
+}

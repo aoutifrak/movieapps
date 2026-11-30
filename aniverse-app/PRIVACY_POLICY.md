@@ -1,14 +1,14 @@
 # Privacy Policy
 
-This app provides movie and series browsing using public project resources. It does not require account registration for core browsing features.
+This app provides movie and series browsing using TMDB metadata and public project runtime settings. It does not require account registration for core browsing features.
 
-## Configuration and catalog resources
+## TMDB and runtime configuration
 
-Runtime configuration and the project-owned movie, series, genre, metadata, and catalog resources are fetched from the public raw GitHub directory:
+Movie and series titles, artwork paths, genres, credits, videos, recommendations, and person search results are fetched directly from TMDB at `https://api.themoviedb.org/3`. The app fetches feature flags, watch settings, and independent ads settings only from the project raw GitHub configuration document:
 
-`https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/`
+`https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/config.json`
 
-The app does not use an external metadata provider or a private content backend. Catalog images are limited to project raw GitHub resources or local fallbacks.
+The app does not use a proxy or arbitrary metadata backend. Watch actions remain hidden when disabled by GitHub configuration or when its configured base URL is empty. TMDB credentials are not loaded from `.env`; the authorized public key is read from the public runtime configuration.
 
 ## Advertising
 
@@ -22,4 +22,4 @@ When Firebase services are configured for a build, the app may use Firebase Cras
 
 Favorites and recently viewed items are stored on the device. The app may store normal runtime caches needed for offline resilience. No account registration is required for these features.
 
-This policy should be reviewed before final publication and updated if the enabled services or data practices change.
+See the [TMDB privacy policy](https://www.themoviedb.org/privacy-policy) for TMDB's processing terms. This policy should be reviewed before final publication if enabled services or data practices change.

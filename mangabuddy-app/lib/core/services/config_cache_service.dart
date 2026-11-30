@@ -28,63 +28,58 @@ class ConfigCacheService {
   Future<void> cacheRuntimeConfig(Map<String, dynamic> config) =>
       cacheAdsConfig(config);
 
-  Future<void> cacheCatalog(String key, Map<String, dynamic> document) async {
-    await _prefs.setString('catalog_$key', jsonEncode(document));
+  Future<void> cacheApiResponse(
+    String key,
+    Map<String, dynamic> response,
+  ) async {
+    await _prefs.setString('tmdb_$key', jsonEncode(response));
     await _prefs.setInt(
-      'catalog_${key}_fetched_at',
+      'tmdb_${key}_fetched_at',
       DateTime.now().millisecondsSinceEpoch,
     );
   }
 
-  Map<String, dynamic>? getCachedCatalog(String key, {Duration? maxAge}) {
-    if (_isStale('catalog_${key}_fetched_at', maxAge)) return null;
-    final jsonString = _prefs.getString('catalog_$key');
-    if (jsonString == null) return null;
-    final decoded = jsonDecode(jsonString);
+  Map<String, dynamic>? getCachedApiResponse(String key, {Duration? maxAge}) {
+    if (_isStale('tmdb_${key}_fetched_at', maxAge)) return null;
+    final value = _prefs.getString('tmdb_$key');
+    if (value == null) return null;
+    final decoded = jsonDecode(value);
     return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
   }
 
   Map<String, dynamic>? getCachedRuntimeConfig({Duration? maxAge}) =>
       getCachedAdsConfig(maxAge: maxAge);
-
   Map<String, dynamic>? getCachedAppConfig({Duration? maxAge}) {
     if (_isStale(_appConfigFetchedAtKey, maxAge)) return null;
-    final jsonString = _prefs.getString(_appConfigKey);
-    if (jsonString == null) return null;
-    final decoded = jsonDecode(jsonString);
-    if (decoded is Map) {
-      return Map<String, dynamic>.from(decoded);
-    }
-    return null;
+    return _decode(_prefs.getString(_appConfigKey));
   }
 
   Map<String, dynamic>? getCachedAdsConfig({Duration? maxAge}) {
     if (_isStale(_adsConfigFetchedAtKey, maxAge)) return null;
-    final jsonString = _prefs.getString(_adsConfigKey);
-    if (jsonString == null) return null;
-    final decoded = jsonDecode(jsonString);
-    if (decoded is Map) {
-      return Map<String, dynamic>.from(decoded);
-    }
-    return null;
+    return _decode(_prefs.getString(_adsConfigKey));
   }
 
   Future<void> clearCache() async {
-    for (final key in const ['movies', 'series', 'genres']) {
-      await _prefs.remove('catalog_$key');
-      await _prefs.remove('catalog_${key}_fetched_at');
+    for (final key in _prefs.getKeys().where(
+      (key) => key.startsWith('tmdb_') || key.startsWith('cached_'),
+    )) {
+      await _prefs.remove(key);
     }
-    await _prefs.remove(_appConfigKey);
-    await _prefs.remove(_adsConfigKey);
-    await _prefs.remove(_appConfigFetchedAtKey);
-    await _prefs.remove(_adsConfigFetchedAtKey);
+  }
+
+  Map<String, dynamic>? _decode(String? value) {
+    if (value == null) return null;
+    final decoded = jsonDecode(value);
+    return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
   }
 
   bool _isStale(String fetchedAtKey, Duration? maxAge) {
     if (maxAge == null) return false;
     final fetchedAtMs = _prefs.getInt(fetchedAtKey);
     if (fetchedAtMs == null) return true;
-    final fetchedAt = DateTime.fromMillisecondsSinceEpoch(fetchedAtMs);
-    return DateTime.now().difference(fetchedAt) > maxAge;
+    return DateTime.now().difference(
+          DateTime.fromMillisecondsSinceEpoch(fetchedAtMs),
+        ) >
+        maxAge;
   }
 }

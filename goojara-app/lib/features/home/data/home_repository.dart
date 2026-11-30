@@ -2,36 +2,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:goojara/core/config/remote_app_config_provider.dart';
 import 'package:goojara/core/models/movie.dart';
 import 'package:goojara/core/models/remote_app_config.dart';
-import 'package:goojara/core/network/catalog_client.dart';
+import 'package:goojara/core/network/tmdb_client.dart';
 
 final homeRepositoryProvider = Provider<HomeRepository>(
   (ref) => HomeRepository(
     ref.watch(remoteAppConfigProvider.future),
-    ref.watch(catalogClientProvider),
+    ref.watch(tmdbClientProvider),
   ),
 );
 
 class HomeRepository {
   final Future<RemoteAppConfig>? _runtimeConfig;
-  final CatalogClient? _catalog;
-
-  HomeRepository([this._runtimeConfig, this._catalog]);
-
+  final TmdbClient? _tmdb;
+  HomeRepository([this._runtimeConfig, this._tmdb]);
   Future<List<Movie>> _category(String category) async {
-    if (_catalog == null || !(await _moviesEnabled())) return const [];
-    final items = await _catalog!.movies();
-    return items
-        .where(
-          (item) =>
-              (item['categories'] as List<dynamic>?)?.contains(category) ==
-              true,
-        )
-        .map(Movie.fromJson)
-        .toList();
+    if (_tmdb == null ||
+        _runtimeConfig != null && !(await _runtimeConfig!).moviesEnabled)
+      return const [];
+    final values = (await _tmdb!.movieCategory(category))['results'];
+    return values is List
+        ? values
+            .whereType<Map>()
+            .map((item) => Movie.fromJson(Map<String, dynamic>.from(item)))
+            .toList()
+        : const [];
   }
 
-  Future<bool> _moviesEnabled() async =>
-      _runtimeConfig == null ? true : (await _runtimeConfig!).moviesEnabled;
   Future<List<Movie>> getTrendingMovies() => _category('trending');
   Future<List<Movie>> getPopularMovies() => _category('popular');
   Future<List<Movie>> getTopRatedMovies() => _category('top_rated');

@@ -2,7 +2,7 @@ name: mangabuddy
 description: "Watch anime, explore episodes, and discover new series. Your ultimate anime streaming companion."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.7.2

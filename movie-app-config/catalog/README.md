@@ -1,14 +1,5 @@
-# Versioned static catalog
+# Legacy catalog fixtures
 
-The apps read this project-owned catalog from raw GitHub only. `config.json` publishes the current catalog URLs and version. Catalog files are static JSON; the apps cache successful documents locally and perform filtering, pagination, details, credits, videos, and recommendations in memory.
+These small JSON documents are retained as local validator/test fixtures and architecture history only. They are not fetched by the apps at runtime.
 
-## Contract v1
-
-- `movies.v1.json` and `series.v1.json` contain `schema_version`, `catalog_version`, `media_type`, `page_size`, and `items`.
-- Each item has an integer `id`, a display title (`title` or `name`), nullable project-hosted image paths, dates, ratings, overview, `genre_ids`, `categories`, `search_text`, `credits.cast`, `videos`, and `recommendation_ids`.
-- Detail fields are embedded in each item, so details, credits, videos, and recommendations remain local after a catalog document is loaded.
-- `genres.v1.json` contains `genres.movie` and `genres.tv` arrays of `{id,name}` objects.
-- Images must be null, empty, or raw GitHub URLs under this repository. No third-party image host is part of the contract.
-- Seed records are project-owned fictional/public-domain-safe fixtures and intentionally contain no scraped commercial catalog metadata.
-
-The seed catalog contains 6 movies, 6 series, 4 movie genres, and 4 series genres.
+Runtime movie and series metadata, genres, credits, videos, recommendations, and person search are fetched directly from TMDB using the public `tmdb` configuration in the parent `config.json`. Do not add these fixture URLs back to executable app configuration.

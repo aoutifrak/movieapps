@@ -1,33 +1,39 @@
 import 'package:aniverse/features/ads/data/ads_config.dart';
 
-/// Strictly selected per-app entry from the public raw GitHub runtime document.
+/// Strictly selected per-app settings from the public raw GitHub document.
 class RemoteAppConfig {
   final AdsConfig ads;
   final bool moviesEnabled;
   final bool seriesEnabled;
-  final String moviesUrl;
-  final String seriesUrl;
-  final String genresUrl;
+  final String tmdbApiKey;
+  final String tmdbBaseUrl;
+  final bool tmdbDirectModeEnabled;
+  final bool watchMoviesEnabled;
+  final bool watchSeriesEnabled;
+  final String watchBaseUrl;
 
   const RemoteAppConfig({
     required this.ads,
     required this.moviesEnabled,
     required this.seriesEnabled,
-    required this.moviesUrl,
-    required this.seriesUrl,
-    required this.genresUrl,
+    required this.tmdbApiKey,
+    required this.tmdbBaseUrl,
+    required this.tmdbDirectModeEnabled,
+    required this.watchMoviesEnabled,
+    required this.watchSeriesEnabled,
+    required this.watchBaseUrl,
   });
 
   factory RemoteAppConfig.safeDefaults() => RemoteAppConfig(
     ads: AdsConfig.disabled(),
-    moviesEnabled: true,
-    seriesEnabled: true,
-    moviesUrl:
-        'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/movies.v1.json',
-    seriesUrl:
-        'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/series.v1.json',
-    genresUrl:
-        'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/catalog/genres.v1.json',
+    moviesEnabled: false,
+    seriesEnabled: false,
+    tmdbApiKey: '',
+    tmdbBaseUrl: 'https://api.themoviedb.org/3',
+    tmdbDirectModeEnabled: true,
+    watchMoviesEnabled: false,
+    watchSeriesEnabled: false,
+    watchBaseUrl: '',
   );
 
   factory RemoteAppConfig.fromDocument(
@@ -52,50 +58,47 @@ class RemoteAppConfig {
       'frequency',
       'fallback',
     };
-    if (!requiredAds.every(selected.containsKey))
+    if (!requiredAds.every(selected.containsKey)) {
       throw FormatException(
         'Runtime config app entry is missing complete ads block: $slug',
       );
-    final catalog = _map(document['catalog']);
-    final selectedFeatures = selected['features'];
+    }
+    final tmdb = _map(document['tmdb']);
+    if (tmdb['api_base_url'] != 'https://api.themoviedb.org/3' ||
+        tmdb['direct_mode_enabled'] != true) {
+      throw const FormatException(
+        'Runtime config has an invalid direct TMDB contract',
+      );
+    }
     final features = _map(
-      selectedFeatures is Map ? selectedFeatures : defaults['features'],
+      selected['features'] is Map ? selected['features'] : defaults['features'],
     );
-    final moviesUrl = _url(catalog['movies_url']);
-    final seriesUrl = _url(catalog['series_url']);
-    final genresUrl = _url(catalog['genres_url']);
+    final watch = _map(
+      selected['watch'] is Map ? selected['watch'] : defaults['watch'],
+    );
     return RemoteAppConfig(
       ads: AdsConfig.fromJson(selected),
       moviesEnabled:
           features['movies_enabled'] is bool
               ? features['movies_enabled'] as bool
-              : true,
+              : false,
       seriesEnabled:
           features['series_enabled'] is bool
               ? features['series_enabled'] as bool
-              : true,
-      moviesUrl: moviesUrl,
-      seriesUrl: seriesUrl,
-      genresUrl: genresUrl,
+              : false,
+      tmdbApiKey:
+          tmdb['api_key'] is String ? (tmdb['api_key'] as String).trim() : '',
+      tmdbBaseUrl: tmdb['api_base_url'] as String,
+      tmdbDirectModeEnabled: true,
+      watchMoviesEnabled: watch['movies_enabled'] == true,
+      watchSeriesEnabled: watch['series_enabled'] == true,
+      watchBaseUrl:
+          watch['base_url'] is String
+              ? (watch['base_url'] as String).trim()
+              : '',
     );
   }
 
   static Map<String, dynamic> _map(dynamic value) =>
       value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
-
-  static String _url(dynamic value) {
-    final url = value is String ? value.trim() : '';
-    final uri = Uri.tryParse(url);
-    if (uri == null ||
-        uri.scheme != 'https' ||
-        uri.host != 'raw.githubusercontent.com' ||
-        !url.startsWith(
-          'https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/',
-        )) {
-      throw const FormatException(
-        'Runtime catalog URL is not an allowed project raw GitHub URL',
-      );
-    }
-    return url;
-  }
 }

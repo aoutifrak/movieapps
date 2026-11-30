@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract tests for the versioned GitHub-only config and catalog."""
+"""Contract tests for GitHub config, direct TMDB, watch settings, and ads isolation."""
 from __future__ import annotations
 
 import json
@@ -28,8 +28,15 @@ class RuntimeContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.config = json.loads((ROOT / "config.json").read_text())
-        cls.movies = json.loads((ROOT / "catalog/movies.v1.json").read_text())["items"]
-        cls.series = json.loads((ROOT / "catalog/series.v1.json").read_text())["items"]
+
+    def test_direct_tmdb_contract_without_printing_key(self):
+        tmdb = self.config["tmdb"]
+        self.assertEqual(set(tmdb), {"api_key", "api_base_url", "direct_mode_enabled"})
+        self.assertEqual(tmdb["api_base_url"], "https://api.themoviedb.org/3")
+        self.assertTrue(tmdb["direct_mode_enabled"])
+        self.assertIsInstance(tmdb["api_key"], str)
+        # The public key may be absent in a local checkout, but the runtime must fail closed.
+        self.assertEqual(tmdb["api_key"].strip(), tmdb["api_key"])
 
     def test_all_apps_have_independent_ads_blocks(self):
         self.assertEqual(set(self.config["apps"]), EXPECTED_SLUGS)
@@ -49,27 +56,35 @@ class RuntimeContractTest(unittest.TestCase):
                 ids.append(app["meta"]["placement_id"])
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_catalog_local_operations(self):
-        self.assertEqual(len(self.movies), 6)
-        self.assertEqual(len(self.series), 6)
-        popular = [item for item in self.movies if "popular" in item["categories"]]
-        self.assertGreaterEqual(len(popular), 1)
-        page = popular[:2]
-        self.assertEqual([item["id"] for item in page], [1001, 1002])
-        detail = next(item for item in self.movies if item["id"] == 1001)
-        self.assertTrue(detail["credits"]["cast"])
-        self.assertTrue(detail["videos"])
-        self.assertEqual(detail["recommendation_ids"], [1002, 1003])
+    def test_features_and_watch_are_authoritative_and_fail_closed(self):
+        defaults = self.config["defaults"]
+        self.assertEqual(defaults["features"], {"movies_enabled": True, "series_enabled": True})
+        self.assertEqual(set(defaults["watch"]), {"movies_enabled", "series_enabled", "base_url"})
+        self.assertFalse(defaults["watch"]["movies_enabled"])
+        self.assertFalse(defaults["watch"]["series_enabled"])
+        self.assertEqual(defaults["watch"]["base_url"], "")
 
-    def test_forbidden_catalog_hosts_absent(self):
-        text = "\n".join((ROOT / name).read_text() for name in ("config.json", "catalog/movies.v1.json", "catalog/series.v1.json", "catalog/genres.v1.json"))
-        for forbidden in ("3iskk", "vercel", "themoviedb.org", "image.tmdb.org"):
-            self.assertNotIn(forbidden, text.lower())
+    def test_static_catalog_is_fixture_only(self):
+        self.assertTrue((ROOT / "catalog/movies.v1.json").exists())
+        self.assertTrue((ROOT / "catalog/series.v1.json").exists())
+        self.assertNotIn("catalog", self.config)
 
-    def test_validators_pass(self):
-        for script in ("validate_config.py", "validate_catalog.py"):
-            result = subprocess.run(["python3", str(ROOT / script)], capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    def test_forbidden_backend_and_secret_paths_absent_from_runtime_config(self):
+        text = "\n".join((ROOT / name).read_text() for name in ("config.json", "schema.json", "README.md", "validate_config.py"))
+        for forbidden in ("3iskk", "vercel", "APP_API_SECRET"):
+            self.assertNotIn(forbidden.lower(), text.lower())
+
+    def test_validators(self):
+        config_result = subprocess.run(["python3", str(ROOT / "validate_config.py")], capture_output=True, text=True)
+        key = self.config["tmdb"]["api_key"].strip()
+        if key:
+            self.assertEqual(config_result.returncode, 0, config_result.stdout + config_result.stderr)
+            self.assertIn("api_key_present=True", config_result.stdout)
+        else:
+            self.assertNotEqual(config_result.returncode, 0)
+            self.assertIn("tmdb.api_key is missing", config_result.stderr)
+        catalog_result = subprocess.run(["python3", str(ROOT / "validate_catalog.py")], capture_output=True, text=True)
+        self.assertEqual(catalog_result.returncode, 0, catalog_result.stdout + catalog_result.stderr)
 
 
 if __name__ == "__main__":

@@ -1,18 +1,21 @@
 # Shared runtime configuration
 
-This directory is the public, static runtime contract for the 11 movie apps. Runtime configuration, movie/series content, genres, metadata, and assets are fetched only from the project raw GitHub path:
+This directory is the public runtime contract for the 11 movie and series apps. The configuration document is fetched only from the project raw GitHub URL:
 
-`https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/`
+`https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/config.json`
 
 Run the dependency-free checks from the repository root:
 
 ```bash
 python3 movie-app-config/validate_config.py
 python3 movie-app-config/validate_catalog.py
+python3 -m unittest movie-app-config/test_contract.py
 ```
 
-`config.json` schema v2 contains the strict stable slug/package mapping, catalog URLs, feature flags, ads-off defaults, and complete independent ads blocks for every app. The parser never merges ads settings from `defaults` into a selected app. Every app block must carry `ads_enabled`, `primary_network`, `meta_mediation_enabled`, `test_mode`, `admob`, `meta`, `frequency`, and `fallback`; missing blocks or duplicate non-empty IDs are validation errors.
+`config.json` contains the strict stable slug/package mapping, the required `tmdb` object, authoritative feature and watch settings, and complete independent ads blocks for every app. `tmdb.api_base_url` is fixed to `https://api.themoviedb.org/3`; apps attach `api_key`, `language`, and endpoint page parameters to direct TMDB requests. The public `api_key` value is intentionally not printed by validators or tests. A blank key is a release blocker and causes app requests to fail closed.
 
-`features.movies_enabled` and `features.series_enabled` are authoritative: the corresponding sections hide and their repositories return empty results without fetching catalog documents. The current 6 movie / 6 series seed records are project-owned demo data with embedded details, credits, videos, recommendations, categories, search text, and pagination metadata. Images are null/local-fallback or project raw GitHub resources only.
+`features.movies_enabled` and `features.series_enabled` are authoritative. Repositories check the selected flag before any TMDB request. The `watch` object is also authoritative: watch actions are hidden when the selected flag is disabled or `base_url` is empty, and watch URLs are built only from that configured base using the existing builder semantics. No watch provider is inferred from TMDB.
 
-No external metadata configuration, API proxy, API secret, watch URL, or external poster host is part of this executable contract. Ads remain disabled with empty IDs in all 11 app blocks until independently verified, package-specific production IDs are supplied.
+Every app carries its own complete ads block. Ads are currently disabled, non-test, and empty in all 11 blocks; settings are never merged from another app.
+
+The `catalog/` JSON files remain only as local validation/test fixtures and historical documentation. They are not executable runtime endpoints; direct TMDB is authoritative for metadata and content discovery.
