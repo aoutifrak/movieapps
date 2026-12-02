@@ -282,12 +282,12 @@
         "use_admob_mediation": false
       },
       "frequency": {
-        "interstitial_click_interval": 2,
-        "interstitial_min_seconds_between": 60,
-        "show_before_trailer": false
+        "interstitial_click_interval": 1,
+        "interstitial_min_seconds_between": 6,
+        "show_before_trailer": true
       },
       "fallback": {
-        "disable_ads_if_config_fails": true
+        "disable_ads_if_config_fails": false
       }
     },
     "hdhub4u": {
@@ -366,8 +366,8 @@
         "use_admob_mediation": false
       },
       "frequency": {
-        "interstitial_click_interval": 2,
-        "interstitial_min_seconds_between": 60,
+        "interstitial_click_interval": 1,
+        "interstitial_min_seconds_between": 3,
         "show_before_trailer": false
       },
       "fallback": {
