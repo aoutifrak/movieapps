@@ -264,7 +264,7 @@
     },
     "appdrama": {
       "package": "com.a3iskk.appdrama",
-      "ads_enabled": false,
+      "ads_enabled": true,
       "primary_network": "admob",
       "meta_mediation_enabled": false,
       "test_mode": false,
