@@ -11,7 +11,7 @@
       "series_enabled": true,
       "base_url": "https://vidsrc.sh/embed"
     },
-    "ads_enabled": false,
+    "ads_enabled": true,
     "primary_network": "admob",
     "meta_mediation_enabled": false,
     "test_mode": false,
