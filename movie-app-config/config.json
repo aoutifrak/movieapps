@@ -270,9 +270,9 @@
       "test_mode": false,
       "admob": {
         "android_app_id": "ca-app-pub-1341979672915636~8252695348",
-        "banner_home": "ca-app-pub-1341979672915636/1164542818",
-        "banner_details": "ca-app-pub-1341979672915636/1164542818",
-        "interstitial_main": "ca-app-pub-1341979672915636/7538379472",
+        "banner_home": "ca-app-pub-3940256099942544/6300978111",
+        "banner_details": "ca-app-pub-3940256099942544/6300978111",
+        "interstitial_main": "ca-app-pub-3940256099942544/1033173712",
         "native_list": "ca-app-pub-1341979672915636/1088521199",
         "rewarded_optional": ""
       },
