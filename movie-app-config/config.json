@@ -325,20 +325,20 @@
         "series_enabled": true
       },
       "watch": {
-        "movies_enabled": false,
-        "series_enabled": false,
+        "movies_enabled": true,
+        "series_enabled": true,
         "base_url": ""
       },
-      "ads_enabled": false,
+      "ads_enabled": true,
       "primary_network": "admob",
       "meta_mediation_enabled": false,
       "test_mode": false,
       "admob": {
-        "android_app_id": "",
-        "banner_home": "",
-        "banner_details": "",
-        "interstitial_main": "",
-        "native_list": "",
+        "android_app_id": "ca-app-pub-1341979672915636~9060451926",
+        "banner_home": "ca-app-pub-1341979672915636/5121206916",
+        "banner_details": "ca-app-pub-1341979672915636/8815900184",
+        "interstitial_main": "ca-app-pub-1341979672915636/4055537256",
+        "native_list": "ca-app-pub-1341979672915636/3808125247",
         "rewarded_optional": ""
       },
       "meta": {
