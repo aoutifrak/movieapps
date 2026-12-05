@@ -3,28 +3,159 @@
   "$id": "https://raw.githubusercontent.com/aoutifrak/movieapps/main/movie-app-config/schema.json",
   "title": "GitHub runtime configuration for direct TMDB movie apps",
   "type": "object",
-  "required": ["schema_version", "config_version", "tmdb", "defaults", "apps"],
+  "required": [
+    "schema_version",
+    "config_version",
+    "tmdb",
+    "defaults",
+    "apps"
+  ],
   "properties": {
-    "schema_version": { "const": 2 },
-    "config_version": { "type": "integer", "minimum": 1 },
-    "tmdb": { "$ref": "#/$defs/tmdb" },
-    "defaults": { "$ref": "#/$defs/defaults" },
+    "schema_version": {
+      "const": 2
+    },
+    "config_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tmdb": {
+      "$ref": "#/$defs/tmdb"
+    },
+    "defaults": {
+      "$ref": "#/$defs/defaults"
+    },
     "apps": {
       "type": "object",
-      "required": ["hianime", "9anime", "kisskh", "aniwatch", "flixbaba", "mangabuddy", "mangago", "goojara", "hdhub4u", "animekai", "aniverse"],
+      "required": [
+        "hianime",
+        "9anime",
+        "kisskh",
+        "aniwatch",
+        "flixbaba",
+        "mangabuddy",
+        "mangago",
+        "goojara",
+        "hdhub4u",
+        "animekai",
+        "aniverse",
+        "appdrama",
+        "filmyfly",
+        "filmyzilla"
+      ],
       "additionalProperties": false,
       "properties": {
-        "hianime": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.hianime.watchtvanime" } } },
-        "9anime": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.nineanime.animeonlinewatch" } } },
-        "kisskh": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.kisskh.asiandrama" } } },
-        "aniwatch": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.aniwatch.animestreaming" } } },
-        "flixbaba": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.flixbaba.moviestv" } } },
-        "mangabuddy": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.mangabuddy.readmanga" } } },
-        "mangago": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.mangago.mangareader" } } },
-        "goojara": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.goojara.moviesseries" } } },
-        "hdhub4u": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.hdhub4u.movieshd" } } },
-        "animekai": { "$ref": "#/$defs/app", "properties": { "package": { "const": "com.animekai.watchanime" } } },
-        "aniverse": { "$ref": "#/$defs/app", "properties": { "package": { "const": "ytf.youcine_tv.free" } } }
+        "hianime": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.hianime.watchtvanime"
+            }
+          }
+        },
+        "9anime": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.nineanime.animeonlinewatch"
+            }
+          }
+        },
+        "kisskh": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.kisskh.asiandrama"
+            }
+          }
+        },
+        "aniwatch": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.aniwatch.animestreaming"
+            }
+          }
+        },
+        "flixbaba": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.flixbaba.moviestv"
+            }
+          }
+        },
+        "mangabuddy": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.mangabuddy.readmanga"
+            }
+          }
+        },
+        "mangago": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.mangago.mangareader"
+            }
+          }
+        },
+        "goojara": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.goojara.moviesseries"
+            }
+          }
+        },
+        "hdhub4u": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.hdhub4u.movieshd"
+            }
+          }
+        },
+        "animekai": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.animekai.watchanime"
+            }
+          }
+        },
+        "aniverse": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "ytf.youcine_tv.free"
+            }
+          }
+        },
+        "appdrama": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.a3iskk.appdrama"
+            }
+          }
+        },
+        "filmyfly": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.filmyfly.appflix"
+            }
+          }
+        },
+        "filmyzilla": {
+          "$ref": "#/$defs/app",
+          "properties": {
+            "package": {
+              "const": "com.filmyzilla.dramaapp"
+            }
+          }
+        }
       }
     }
   },
@@ -32,76 +163,245 @@
   "$defs": {
     "tmdb": {
       "type": "object",
-      "required": ["api_key", "api_base_url", "direct_mode_enabled"],
+      "required": [
+        "api_key",
+        "api_base_url",
+        "direct_mode_enabled"
+      ],
       "additionalProperties": false,
       "properties": {
-        "api_key": { "type": "string", "minLength": 1 },
-        "api_base_url": { "const": "https://api.themoviedb.org/3" },
-        "direct_mode_enabled": { "const": true }
+        "api_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "api_base_url": {
+          "const": "https://api.themoviedb.org/3"
+        },
+        "direct_mode_enabled": {
+          "const": true
+        }
       }
     },
     "defaults": {
       "type": "object",
-      "required": ["features", "watch", "ads_enabled", "primary_network", "meta_mediation_enabled", "test_mode", "admob", "meta", "frequency", "fallback"],
+      "required": [
+        "features",
+        "watch",
+        "ads_enabled",
+        "primary_network",
+        "meta_mediation_enabled",
+        "test_mode",
+        "admob",
+        "meta",
+        "frequency",
+        "fallback"
+      ],
       "additionalProperties": false,
       "properties": {
-        "features": { "$ref": "#/$defs/features" },
-        "watch": { "$ref": "#/$defs/watch" },
-        "ads_enabled": { "const": false },
-        "primary_network": { "type": "string" },
-        "meta_mediation_enabled": { "type": "boolean" },
-        "test_mode": { "const": false },
-        "admob": { "$ref": "#/$defs/admob" },
-        "meta": { "$ref": "#/$defs/meta" },
-        "frequency": { "$ref": "#/$defs/frequency" },
-        "fallback": { "$ref": "#/$defs/fallback" }
+        "features": {
+          "$ref": "#/$defs/features"
+        },
+        "watch": {
+          "$ref": "#/$defs/watch"
+        },
+        "ads_enabled": {
+          "const": false
+        },
+        "primary_network": {
+          "type": "string"
+        },
+        "meta_mediation_enabled": {
+          "type": "boolean"
+        },
+        "test_mode": {
+          "const": false
+        },
+        "admob": {
+          "$ref": "#/$defs/admob"
+        },
+        "meta": {
+          "$ref": "#/$defs/meta"
+        },
+        "frequency": {
+          "$ref": "#/$defs/frequency"
+        },
+        "fallback": {
+          "$ref": "#/$defs/fallback"
+        }
       }
     },
     "app": {
       "type": "object",
-      "required": ["package", "ads_enabled", "primary_network", "meta_mediation_enabled", "test_mode", "admob", "meta", "frequency", "fallback"],
+      "required": [
+        "package",
+        "ads_enabled",
+        "primary_network",
+        "meta_mediation_enabled",
+        "test_mode",
+        "admob",
+        "meta",
+        "frequency",
+        "fallback"
+      ],
       "additionalProperties": false,
       "properties": {
-        "package": { "type": "string", "minLength": 1 },
-        "ads_enabled": { "type": "boolean" },
-        "primary_network": { "type": "string" },
-        "meta_mediation_enabled": { "type": "boolean" },
-        "test_mode": { "type": "boolean" },
-        "admob": { "$ref": "#/$defs/admob" },
-        "meta": { "$ref": "#/$defs/meta" },
-        "frequency": { "$ref": "#/$defs/frequency" },
-        "fallback": { "$ref": "#/$defs/fallback" },
-        "features": { "$ref": "#/$defs/features" },
-        "watch": { "$ref": "#/$defs/watch" }
+        "package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ads_enabled": {
+          "type": "boolean"
+        },
+        "primary_network": {
+          "type": "string"
+        },
+        "meta_mediation_enabled": {
+          "type": "boolean"
+        },
+        "test_mode": {
+          "type": "boolean"
+        },
+        "admob": {
+          "$ref": "#/$defs/admob"
+        },
+        "meta": {
+          "$ref": "#/$defs/meta"
+        },
+        "frequency": {
+          "$ref": "#/$defs/frequency"
+        },
+        "fallback": {
+          "$ref": "#/$defs/fallback"
+        },
+        "features": {
+          "$ref": "#/$defs/features"
+        },
+        "watch": {
+          "$ref": "#/$defs/watch"
+        }
       }
     },
     "admob": {
       "type": "object",
-      "required": ["android_app_id", "banner_home", "banner_details", "interstitial_main", "native_list", "rewarded_optional"],
+      "required": [
+        "android_app_id",
+        "banner_home",
+        "banner_details",
+        "interstitial_main",
+        "native_list",
+        "rewarded_optional"
+      ],
       "additionalProperties": false,
       "properties": {
-        "android_app_id": { "type": "string" }, "banner_home": { "type": "string" }, "banner_details": { "type": "string" }, "interstitial_main": { "type": "string" }, "native_list": { "type": "string" }, "rewarded_optional": { "type": "string" }
+        "android_app_id": {
+          "type": "string"
+        },
+        "banner_home": {
+          "type": "string"
+        },
+        "banner_details": {
+          "type": "string"
+        },
+        "interstitial_main": {
+          "type": "string"
+        },
+        "native_list": {
+          "type": "string"
+        },
+        "rewarded_optional": {
+          "type": "string"
+        }
       }
     },
     "meta": {
-      "type": "object", "required": ["enabled", "placement_id", "use_admob_mediation"], "additionalProperties": false,
-      "properties": { "enabled": { "type": "boolean" }, "placement_id": { "type": "string" }, "use_admob_mediation": { "type": "boolean" } }
+      "type": "object",
+      "required": [
+        "enabled",
+        "placement_id",
+        "use_admob_mediation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "placement_id": {
+          "type": "string"
+        },
+        "use_admob_mediation": {
+          "type": "boolean"
+        }
+      }
     },
     "frequency": {
-      "type": "object", "required": ["interstitial_click_interval", "interstitial_min_seconds_between", "show_before_trailer"], "additionalProperties": false,
-      "properties": { "interstitial_click_interval": { "type": "integer", "minimum": 2 }, "interstitial_min_seconds_between": { "type": "integer", "minimum": 0 }, "show_before_trailer": { "type": "boolean" } }
+      "type": "object",
+      "required": [
+        "interstitial_click_interval",
+        "interstitial_min_seconds_between",
+        "show_before_trailer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "interstitial_click_interval": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "interstitial_min_seconds_between": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "show_before_trailer": {
+          "type": "boolean"
+        }
+      }
     },
     "fallback": {
-      "type": "object", "required": ["disable_ads_if_config_fails"], "additionalProperties": false,
-      "properties": { "disable_ads_if_config_fails": { "type": "boolean" } }
+      "type": "object",
+      "required": [
+        "disable_ads_if_config_fails"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "disable_ads_if_config_fails": {
+          "type": "boolean"
+        }
+      }
     },
     "features": {
-      "type": "object", "required": ["movies_enabled", "series_enabled"], "additionalProperties": false,
-      "properties": { "movies_enabled": { "type": "boolean" }, "series_enabled": { "type": "boolean" } }
+      "type": "object",
+      "required": [
+        "movies_enabled",
+        "series_enabled"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "movies_enabled": {
+          "type": "boolean"
+        },
+        "series_enabled": {
+          "type": "boolean"
+        }
+      }
     },
     "watch": {
-      "type": "object", "required": ["movies_enabled", "series_enabled", "base_url"], "additionalProperties": false,
-      "properties": { "movies_enabled": { "type": "boolean" }, "series_enabled": { "type": "boolean" }, "base_url": { "type": "string" } }
+      "type": "object",
+      "required": [
+        "movies_enabled",
+        "series_enabled",
+        "base_url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "movies_enabled": {
+          "type": "boolean"
+        },
+        "series_enabled": {
+          "type": "boolean"
+        },
+        "base_url": {
+          "type": "string"
+        }
+      }
     }
   }
 }

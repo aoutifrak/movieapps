@@ -410,6 +410,34 @@
       "fallback": {
         "disable_ads_if_config_fails": true
       }
+    },
+    "filmyzilla": {
+      "package": "com.filmyzilla.dramaapp",
+      "ads_enabled": true,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": true,
+      "admob": {
+        "android_app_id": "ca-app-pub-3940256099942544~3347511713",
+        "banner_home": "ca-app-pub-3940256099942544/6300978111",
+        "banner_details": "ca-app-pub-3940256099942544/6300978111",
+        "interstitial_main": "ca-app-pub-3940256099942544/1033173712",
+        "native_list": "ca-app-pub-3940256099942544/2247696110",
+        "rewarded_optional": "ca-app-pub-3940256099942544/5224354917"
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 5,
+        "interstitial_min_seconds_between": 90,
+        "show_before_trailer": true
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
     }
   },
   "tmdb": {

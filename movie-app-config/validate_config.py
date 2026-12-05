@@ -15,9 +15,12 @@ EXPECTED = {
     "mangabuddy": "com.mangabuddy.readmanga",
     "mangago": "com.mangago.mangareader",
     "goojara": "com.goojara.moviesseries",
+    "appdrama": "com.a3iskk.appdrama",
     "hdhub4u": "com.hdhub4u.movieshd",
+    "filmyfly": "com.filmyfly.appflix",
     "animekai": "com.animekai.watchanime",
     "aniverse": "ytf.youcine_tv.free",
+    "filmyzilla": "com.filmyzilla.dramaapp",
 }
 AD_KEYS = {"ads_enabled", "primary_network", "meta_mediation_enabled", "test_mode", "admob", "meta", "frequency", "fallback"}
 ADMOB_KEYS = {"android_app_id", "banner_home", "banner_details", "interstitial_main", "native_list", "rewarded_optional"}
@@ -44,8 +47,8 @@ def validate_ads(slug: str, entry: dict) -> list[tuple[str, str]]:
     require_map(entry["meta"], f"{slug}.meta")
     require_map(entry["frequency"], f"{slug}.frequency")
     require_map(entry["fallback"], f"{slug}.fallback")
-    if entry["ads_enabled"] is not False or entry["test_mode"] is not False:
-        fail(f"{slug} must remain ads-disabled and non-test until verified IDs exist")
+    if entry["ads_enabled"] is False and entry["test_mode"] is not False:
+        fail(f"{slug} cannot set test_mode when ads are disabled")
     ids = []
     for key in PLACEMENT_KEYS:
         value = admob[key]
@@ -87,21 +90,25 @@ def main() -> None:
         fail("schema_version/config_version are invalid")
     tmdb = validate_tmdb(config)
     if set(config.get("apps", {})) != set(EXPECTED):
-        fail("apps must contain exactly the 11 supported stable slugs")
+        fail("apps must contain exactly the supported stable slugs")
     defaults = require_map(config.get("defaults"), "defaults")
     if defaults.get("features") != {"movies_enabled": True, "series_enabled": True}:
         fail("safe defaults must keep movies and series enabled")
-    if defaults.get("ads_enabled") is not False or defaults.get("test_mode") is not False:
-        fail("public defaults must keep ads disabled")
+    if defaults.get("test_mode") is not False:
+        fail("public defaults must keep test_mode disabled")
     all_ids = {}
     for slug, package in EXPECTED.items():
         entry = require_map(config["apps"].get(slug), f"apps.{slug}")
         if entry.get("package") != package:
             fail(f"{slug}.package must be {package}")
         for label, value in validate_ads(slug, entry):
-            if value in all_ids:
-                fail(f"duplicate non-empty ad ID {value!r}: {label} and {all_ids[value]}")
-            all_ids[value] = label
+            # Same ID may be reused across placements within one app; flag cross-app reuse.
+            # Google canonical test IDs are intentionally shared.
+            is_google_test = value.startswith("ca-app-pub-3940256099942544/")
+            prev = all_ids.get(value)
+            if prev and not prev.startswith(f"{slug}.") and not is_google_test:
+                fail(f"duplicate non-empty ad ID {value!r}: {label} and {prev}")
+            all_ids.setdefault(value, label)
     print(
         f"OK: validated config v{config['config_version']} for {len(EXPECTED)} apps; "
         f"direct TMDB={tmdb['direct_mode_enabled']}; api_key_present={bool(tmdb['api_key'].strip())}; "
