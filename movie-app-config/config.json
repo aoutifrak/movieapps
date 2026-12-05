@@ -431,7 +431,7 @@
         "use_admob_mediation": false
       },
       "frequency": {
-        "interstitial_click_interval": 5,
+        "interstitial_click_interval": 2,
         "interstitial_min_seconds_between": 90,
         "show_before_trailer": true
       },
