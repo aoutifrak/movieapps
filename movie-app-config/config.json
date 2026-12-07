@@ -332,7 +332,7 @@
       "ads_enabled": true,
       "primary_network": "admob",
       "meta_mediation_enabled": false,
-      "test_mode": false,
+      "test_mode": true,
       "admob": {
         "android_app_id": "ca-app-pub-1341979672915636~9060451926",
         "banner_home": "ca-app-pub-1341979672915636/5121206916",
