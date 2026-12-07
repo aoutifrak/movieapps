@@ -459,9 +459,9 @@
         "series_enabled": true
       },
       "watch": {
-        "movies_enabled": false,
-        "series_enabled": false,
-        "base_url": ""
+        "movies_enabled": true,
+        "series_enabled": true,
+        "base_url": "https://vidsrc.sh/embed"
       },
       "ads_enabled": true,
       "primary_network": "admob",
