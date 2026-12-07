@@ -438,6 +438,56 @@
       "fallback": {
         "disable_ads_if_config_fails": true
       }
+    },
+    "mycima": {
+      "package": "com.mycima.appcima",
+      "app": {
+        "name": "ما سيما",
+        "version_latest": "1.0.4",
+        "version_min": "1.0.0",
+        "force_update": false,
+        "maintenance_mode": false,
+        "maintenance_message": "",
+        "privacy_policy_url": "https://mycima-privacy.vercel.app/privacy.html",
+        "terms_url": "",
+        "support_email": "lmiqwadamine@gmail.com",
+        "default_language": "ar",
+        "default_region": "SA"
+      },
+      "features": {
+        "movies_enabled": true,
+        "series_enabled": true
+      },
+      "watch": {
+        "movies_enabled": false,
+        "series_enabled": false,
+        "base_url": ""
+      },
+      "ads_enabled": true,
+      "primary_network": "admob",
+      "meta_mediation_enabled": false,
+      "test_mode": false,
+      "admob": {
+        "android_app_id": "ca-app-pub-1341979672915636~5319508308",
+        "banner_home": "ca-app-pub-1341979672915636/5618891205",
+        "banner_details": "ca-app-pub-1341979672915636/2885925815",
+        "interstitial_main": "ca-app-pub-1341979672915636/7639559043",
+        "native_list": "ca-app-pub-1341979672915636/1129991011",
+        "rewarded_optional": ""
+      },
+      "meta": {
+        "enabled": false,
+        "placement_id": "",
+        "use_admob_mediation": false
+      },
+      "frequency": {
+        "interstitial_click_interval": 4,
+        "interstitial_min_seconds_between": 90,
+        "show_before_trailer": false
+      },
+      "fallback": {
+        "disable_ads_if_config_fails": true
+      }
     }
   },
   "tmdb": {
