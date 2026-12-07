@@ -463,10 +463,10 @@
         "series_enabled": true,
         "base_url": "https://vidsrc.sh/embed"
       },
-      "ads_enabled": true,
+      "ads_enabled": false,
       "primary_network": "admob",
       "meta_mediation_enabled": false,
-      "test_mode": true,
+      "test_mode": false,
       "admob": {
         "android_app_id": "ca-app-pub-3940256099942544~3347511713",
         "banner_home": "ca-app-pub-3940256099942544/6300978111",
