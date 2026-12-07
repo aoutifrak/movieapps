@@ -68,10 +68,10 @@
     },
     "9anime": {
       "package": "com.nineanime.animeonlinewatch",
-      "ads_enabled": false,
+      "ads_enabled": true,
       "primary_network": "admob",
       "meta_mediation_enabled": false,
-      "test_mode": false,
+      "test_mode": true,
       "admob": {
         "android_app_id": "ca-app-pub-3940256099942544~3347511713",
         "banner_home": "ca-app-pub-3940256099942544/6300978111",
