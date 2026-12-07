@@ -347,8 +347,8 @@
         "use_admob_mediation": false
       },
       "frequency": {
-        "interstitial_click_interval": 2,
-        "interstitial_min_seconds_between": 60,
+        "interstitial_click_interval": 1,
+        "interstitial_min_seconds_between": 2,
         "show_before_trailer": false
       },
       "fallback": {
