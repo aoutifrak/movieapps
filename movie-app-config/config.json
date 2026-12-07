@@ -468,13 +468,14 @@
       "meta_mediation_enabled": false,
       "test_mode": false,
       "admob": {
-        "android_app_id": "ca-app-pub-1341979672915636~5319508308",
-        "banner_home": "ca-app-pub-1341979672915636/5618891205",
-        "banner_details": "ca-app-pub-1341979672915636/2885925815",
-        "interstitial_main": "ca-app-pub-1341979672915636/7639559043",
-        "native_list": "ca-app-pub-1341979672915636/1129991011",
-        "rewarded_optional": ""
+        "android_app_id": "ca-app-pub-3940256099942544~3347511713",
+        "banner_home": "ca-app-pub-3940256099942544/6300978111",
+        "banner_details": "ca-app-pub-3940256099942544/6300978111",
+        "interstitial_main": "ca-app-pub-3940256099942544/1033173712",
+        "native_list": "ca-app-pub-3940256099942544/2247696110",
+        "rewarded_optional": "ca-app-pub-3940256099942544/5224354917"
       },
+
       "meta": {
         "enabled": false,
         "placement_id": "",
